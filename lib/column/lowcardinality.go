@@ -3,10 +3,11 @@ package column
 import (
 	"errors"
 	"fmt"
-	"github.com/ClickHouse/ch-go/proto"
 	"math"
 	"reflect"
 	"time"
+
+	"github.com/ClickHouse/ch-go/proto"
 )
 
 const indexTypeMask = 0b11111111
@@ -40,16 +41,54 @@ type LowCardinality struct {
 	chType   Type
 	nullable bool
 
-	keys8  UInt8
-	keys16 UInt16
-	keys32 UInt32
-	keys64 UInt64
+	keys8  *UInt8
+	keys16 *UInt16
+	keys32 *UInt32
+	keys64 *UInt64
 
 	append struct {
 		keys  []int
 		index map[any]int
 	}
 	name string
+}
+
+func initLowCardinalityColumn(name string, t Type, sc *ServerContext) (*LowCardinality, error) {
+	keys8, err := initUInt8Column("", "UInt8")
+	if err != nil {
+		return nil, err
+	}
+	keys16, err := initUInt16Column("", "UInt16")
+	if err != nil {
+		return nil, err
+	}
+	keys32, err := initUInt32Column("", "UInt32")
+	if err != nil {
+		return nil, err
+	}
+	keys64, err := initUInt64Column("", "UInt64")
+	if err != nil {
+		return nil, err
+	}
+
+	col := &LowCardinality{
+		name:   name,
+		chType: t,
+		keys8:  keys8,
+		keys16: keys16,
+		keys32: keys32,
+		keys64: keys64,
+	}
+
+	col.append.index = make(map[any]int)
+	if col.index, err = Type(t.params()).Column(col.name, sc); err != nil {
+		return nil, err
+	}
+	if nullable, ok := col.index.(*Nullable); ok {
+		col.nullable, nullable.enabled = true, false
+	}
+
+	return col, nil
 }
 
 func (col *LowCardinality) Reset() {
@@ -65,18 +104,6 @@ func (col *LowCardinality) Reset() {
 
 func (col *LowCardinality) Name() string {
 	return col.name
-}
-
-func (col *LowCardinality) parse(t Type, sc *ServerContext) (_ *LowCardinality, err error) {
-	col.chType = t
-	col.append.index = make(map[any]int)
-	if col.index, err = Type(t.params()).Column(col.name, sc); err != nil {
-		return nil, err
-	}
-	if nullable, ok := col.index.(*Nullable); ok {
-		col.nullable, nullable.enable = true, false
-	}
-	return col, nil
 }
 
 func (col *LowCardinality) Type() Type {
@@ -257,13 +284,13 @@ func (col *LowCardinality) WriteStatePrefix(buffer *proto.Buffer) error {
 func (col *LowCardinality) keys() Interface {
 	switch col.key {
 	case keyUInt8:
-		return &col.keys8
+		return col.keys8
 	case keyUInt16:
-		return &col.keys16
+		return col.keys16
 	case keyUInt32:
-		return &col.keys32
+		return col.keys32
 	}
-	return &col.keys64
+	return col.keys64
 }
 
 func (col *LowCardinality) indexRowNum(row int) int {

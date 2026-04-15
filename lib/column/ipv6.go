@@ -1,90 +1,73 @@
 package column
 
 import (
-	"database/sql"
-	"database/sql/driver"
-	"fmt"
-	"github.com/ClickHouse/ch-go/proto"
 	"net"
 	"net/netip"
-	"reflect"
+
+	"github.com/ClickHouse/ch-go/proto"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 )
 
-type IPv6 struct {
-	col  proto.ColIPv6
-	name string
+type IPv6 = Column[net.IP, proto.IPv6]
+
+func initIPv6Column(name string, t Type) (*IPv6, error) {
+	typedCol := getIPv6TypedColumn()
+	return &IPv6{name: name, type_: t, typedColumn: typedCol}, nil
 }
 
-func (col *IPv6) Reset() {
-	col.col.Reset()
-}
-
-func (col *IPv6) Name() string {
-	return col.name
-}
-
-func (col *IPv6) Type() Type {
-	return "IPv6"
-}
-
-func (col *IPv6) ScanType() reflect.Type {
-	return scanTypeIP
-}
-
-func (col *IPv6) Rows() int {
-	return col.col.Rows()
-}
-
-func (col *IPv6) Row(i int, ptr bool) any {
-	value := col.row(i)
-	if ptr {
-		return &value
+// IPv6
+func getIPv6TypedColumn() typedColumn[net.IP, proto.IPv6] {
+	return typedColumn[net.IP, proto.IPv6]{
+		col: &proto.ColIPv6{},
+		hooks: []hooks.Hook[proto.IPv6]{
+			hooks.DefaultHook(ipV6NetIPRowFn, ipV6NetIPAppendFn),
+			hooks.DefaultHook(ipV6StringRowFn, ipV6StringAppendFn),
+			hooks.DefaultHook(ipV6NetipAddrRowFn, ipV6NetipAddrAppendFn),
+			hooks.DefaultHook(ipV6BytesSliceRowFn, ipV6BytesSliceAppendFn),
+			hooks.DefaultHook(ipV6BytesArrayRowFn, ipV6BytesArrayAppendFn),
+			hooks.DefaultHook(ipV6ProtoIPV6RowFn, ipV6ProtoIPV6AppendFn),
+		},
+		rowFn: ipV6NetIPRowFn,
 	}
-	return value
 }
 
-func (col *IPv6) ScanRow(dest any, row int) error {
-	switch d := dest.(type) {
-	case *string:
-		*d = col.row(row).String()
-	case **string:
-		*d = new(string)
-		**d = col.row(row).String()
-	case *net.IP:
-		*d = col.row(row)
-	case **net.IP:
-		*d = new(net.IP)
-		**d = col.row(row)
-	case *netip.Addr:
-		*d = col.rowAddr(row)
-	case **netip.Addr:
-		*d = new(netip.Addr)
-		**d = col.rowAddr(row)
-	case *[]byte:
-		*d = col.row(row)
-	case **[]byte:
-		*d = new([]byte)
-		**d = col.row(row)
-	case *proto.IPv6:
-		*d = col.col.Row(row)
-	case **proto.IPv6:
-		*d = new(proto.IPv6)
-		**d = col.col.Row(row)
-	case *[16]byte:
-		*d = col.col.Row(row)
-	case **[16]byte:
-		*d = new([16]byte)
-		**d = col.col.Row(row)
-	case sql.Scanner:
-		return d.Scan(col.row(row))
-	default:
-		return &ColumnConverterError{
-			Op:   "ScanRow",
-			To:   fmt.Sprintf("%T", dest),
-			From: "IPv6",
-		}
+// ==== IPv6 row fn ===================
+
+func ipV6NetIPRowFn(col proto.ColumnOf[proto.IPv6], i int) net.IP {
+	src := col.Row(i)
+	return src[:]
+}
+
+func ipV6StringRowFn(col proto.ColumnOf[proto.IPv6], i int) string {
+	return ipV6NetIPRowFn(col, i).String()
+}
+
+func ipV6NetipAddrRowFn(col proto.ColumnOf[proto.IPv6], i int) netip.Addr {
+	return col.Row(i).ToIP()
+}
+
+func ipV6BytesSliceRowFn(col proto.ColumnOf[proto.IPv6], i int) []byte {
+	return ipV6NetIPRowFn(col, i)
+}
+
+func ipV6BytesArrayRowFn(col proto.ColumnOf[proto.IPv6], i int) [16]byte {
+	return col.Row(i)
+}
+
+func ipV6ProtoIPV6RowFn(col proto.ColumnOf[proto.IPv6], i int) proto.IPv6 {
+	return col.Row(i)
+}
+
+// ==== IPv6 append fn ================
+
+func netIPToNetIPAddrV6(ip net.IP) netip.Addr {
+	if ip == nil {
+		return netip.AddrFrom16([16]byte{})
 	}
-	return nil
+	if len(ip) == 4 {
+		ip = ip.To16()
+	}
+	return netip.AddrFrom16([16]byte{ip[0], ip[1], ip[2], ip[3], ip[4], ip[5], ip[6], ip[7], ip[8], ip[9], ip[10], ip[11], ip[12], ip[13], ip[14], ip[15]})
 }
 
 func strToIPV6(strIp string) (netip.Addr, error) {
@@ -95,154 +78,26 @@ func strToIPV6(strIp string) (netip.Addr, error) {
 	return ip, nil
 }
 
-func (col *IPv6) AppendV6IPs(ips []netip.Addr) {
+func appendV6IPs(col proto.ColumnOf[proto.IPv6], ips []netip.Addr) {
 	for i := range ips {
-		col.col.Append(proto.ToIPv6(ips[i]))
+		col.Append(proto.ToIPv6(ips[i]))
 	}
 }
 
-func (col *IPv6) Append(v any) (nulls []uint8, err error) {
-	switch v := v.(type) {
-	case []string:
-		nulls = make([]uint8, len(v))
-		ips := make([]netip.Addr, len(v), len(v))
-		for i := range v {
-			ip, err := strToIPV6(v[i])
-			if err != nil {
-				return nulls, &ColumnConverterError{
-					Op:   "Append",
-					To:   "IPv6",
-					Hint: "invalid IP format",
-				}
-			}
-			ips[i] = ip
-		}
-		col.AppendV6IPs(ips)
-	case []*string:
-		nulls = make([]uint8, len(v))
-		ips := make([]netip.Addr, len(v), len(v))
-		for i := range v {
-			switch {
-			case v[i] != nil:
-				ip, err := strToIPV6(*v[i])
-				if err != nil {
-					return nulls, &ColumnConverterError{
-						Op:   "Append",
-						To:   "IPv6",
-						Hint: "invalid IP format",
-					}
-				}
-				ips[i] = ip
-			default:
-				ips[i] = netip.Addr{}
-				nulls[i] = 1
-			}
-		}
-		col.AppendV6IPs(ips)
-	case []netip.Addr:
-		nulls = make([]uint8, len(v))
-		for _, v := range v {
-			col.col.Append(proto.ToIPv6(v))
-		}
-	case []*netip.Addr:
-		nulls = make([]uint8, len(v))
-		for i, v := range v {
-			switch {
-			case v != nil:
-				col.col.Append(proto.ToIPv6(*v))
-			default:
-				nulls[i] = 1
-				col.col.Append([16]byte{})
-			}
-		}
-	case []net.IP:
-		nulls = make([]uint8, len(v))
-		for _, v := range v {
-			col.col.Append(proto.ToIPv6(netip.AddrFrom16(IPv6ToBytes(v))))
-		}
-	case []*net.IP:
-		nulls = make([]uint8, len(v))
-		for i, v := range v {
-			switch {
-			case v != nil:
-				col.col.Append(proto.ToIPv6(netip.AddrFrom16(IPv6ToBytes(*v))))
-			default:
-				nulls[i] = 1
-				col.col.Append([16]byte{})
-			}
-		}
-	case [][]byte:
-		nulls = make([]uint8, len(v))
-		for _, v := range v {
-			col.col.Append(proto.ToIPv6(netip.AddrFrom16(IPv6ToBytes(v))))
-		}
-	case []*[]byte:
-		nulls = make([]uint8, len(v))
-		for i, v := range v {
-			switch {
-			case v != nil:
-				col.col.Append(proto.ToIPv6(netip.AddrFrom16(IPv6ToBytes(*v))))
-			default:
-				nulls[i] = 1
-				col.col.Append([16]byte{})
-			}
-		}
-	case [][16]byte:
-		for _, v := range v {
-			col.col.Append(v)
-		}
-	case []*[16]byte:
-		nulls = make([]uint8, len(v))
-		for i, v := range v {
-			switch {
-			case v != nil:
-				col.col.Append(*v)
-			default:
-				nulls[i] = 1
-				col.col.Append([16]byte{})
-			}
-		}
-	case []proto.IPv6:
-		for _, v := range v {
-			col.col.Append(v)
-		}
-	case []*proto.IPv6:
-		nulls = make([]uint8, len(v))
-		for i, v := range v {
-			switch {
-			case v != nil:
-				col.col.Append(*v)
-			default:
-				nulls[i] = 1
-				col.col.Append([16]byte{})
-			}
-		}
-	default:
-		if valuer, ok := v.(driver.Valuer); ok {
-			val, err := valuer.Value()
-			if err != nil {
-				return nil, &ColumnConverterError{
-					Op:   "Append",
-					To:   "IPv6",
-					From: fmt.Sprintf("%T", v),
-					Hint: fmt.Sprintf("could not get driver.Valuer value, try using %s", col.Type()),
-				}
-			}
-			return col.Append(val)
-		}
-		return nil, &ColumnConverterError{
-			Op:   "Append",
-			To:   "IPv6",
-			From: fmt.Sprintf("%T", v),
-		}
+func ipV6NetIPAppendFn(col proto.ColumnOf[proto.IPv6], values ...net.IP) error {
+	ips := make([]netip.Addr, len(values))
+	for i := range values {
+		ips[i] = netIPToNetIPAddrV6(values[i])
 	}
-	return
+	appendV6IPs(col, ips)
+
+	return nil
 }
 
-func (col *IPv6) AppendRow(v any) (err error) {
-	switch v := v.(type) {
-	case string:
-		ip, err := strToIPV6(v)
+func ipV6StringAppendFn(col proto.ColumnOf[proto.IPv6], values ...string) error {
+	ips := make([]netip.Addr, len(values))
+	for i := range values {
+		ip, err := strToIPV6(values[i])
 		if err != nil {
 			return &ColumnConverterError{
 				Op:   "Append",
@@ -250,118 +105,36 @@ func (col *IPv6) AppendRow(v any) (err error) {
 				Hint: "invalid IP format",
 			}
 		}
-		col.col.Append(ip.As16())
-	case *string:
-		switch {
-		case v != nil:
-			ip, err := strToIPV6(*v)
-			if err != nil {
-				return &ColumnConverterError{
-					Op:   "Append",
-					To:   "IPv6",
-					Hint: "invalid IP format",
-				}
-			}
-			col.col.Append(ip.As16())
-		default:
-			col.col.Append([16]byte{})
-		}
-	case netip.Addr:
-		col.col.Append(proto.ToIPv6(v))
-	case *netip.Addr:
-		switch {
-		case v != nil:
-			col.col.Append(proto.ToIPv6(*v))
-		default:
-			col.col.Append([16]byte{})
-		}
-	case net.IP:
-		col.col.Append(proto.ToIPv6(netip.AddrFrom16(IPv6ToBytes(v))))
-	case *net.IP:
-		switch {
-		case v != nil:
-			col.col.Append(proto.ToIPv6(netip.AddrFrom16(IPv6ToBytes(*v))))
-		default:
-			col.col.Append([16]byte{})
-		}
-	case []byte:
-		col.col.Append(proto.ToIPv6(netip.AddrFrom16(IPv6ToBytes(v))))
-	case *[]byte:
-		switch {
-		case v != nil:
-			col.col.Append(proto.ToIPv6(netip.AddrFrom16(IPv6ToBytes(*v))))
-		default:
-			col.col.Append([16]byte{})
-		}
-	case [16]byte:
-		col.col.Append(v)
-	case *[16]byte:
-		switch {
-		case v != nil:
-			col.col.Append(*v)
-		default:
-			col.col.Append([16]byte{})
-		}
-	case proto.IPv6:
-		col.col.Append(v)
-	case *proto.IPv6:
-		switch {
-		case v != nil:
-			col.col.Append(*v)
-		default:
-			col.col.Append([16]byte{})
-		}
-	case nil:
-		col.col.Append([16]byte{})
-	default:
-		if valuer, ok := v.(driver.Valuer); ok {
-			val, err := valuer.Value()
-			if err != nil {
-				return &ColumnConverterError{
-					Op:   "AppendRow",
-					To:   "IPv6",
-					From: fmt.Sprintf("%T", v),
-					Hint: fmt.Sprintf("could not get driver.Valuer value, try using %s", col.Type()),
-				}
-			}
-			return col.AppendRow(val)
-		}
-		return &ColumnConverterError{
-			Op:   "AppendRow",
-			To:   "IPv6",
-			From: fmt.Sprintf("%T", v),
-		}
+		ips[i] = ip
 	}
-	return
+	appendV6IPs(col, ips)
+
+	return nil
 }
 
-func (col *IPv6) Decode(reader *proto.Reader, rows int) error {
-	return col.col.DecodeColumn(reader, rows)
+func ipV6NetipAddrAppendFn(col proto.ColumnOf[proto.IPv6], values ...netip.Addr) error {
+	appendV6IPs(col, values)
+	return nil
 }
 
-func (col *IPv6) Encode(buffer *proto.Buffer) {
-	col.col.EncodeColumn(buffer)
-}
-
-func IPv6ToBytes(ip net.IP) [16]byte {
-	if ip == nil {
-		return [16]byte{}
+func ipV6BytesSliceAppendFn(col proto.ColumnOf[proto.IPv6], values ...[]byte) error {
+	ips := make([]netip.Addr, len(values))
+	for i := range values {
+		ips[i] = netIPToNetIPAddrV6(values[i])
 	}
+	appendV6IPs(col, ips)
 
-	if len(ip) == 4 {
-		ip = ip.To16()
+	return nil
+}
+
+func ipV6BytesArrayAppendFn(col proto.ColumnOf[proto.IPv6], values ...[16]byte) error {
+	for i := range values {
+		col.Append(values[i])
 	}
-	return [16]byte{ip[0], ip[1], ip[2], ip[3], ip[4], ip[5], ip[6], ip[7], ip[8], ip[9], ip[10], ip[11], ip[12], ip[13], ip[14], ip[15]}
+	return nil
 }
 
-// TODO: This should probably return an netip.Addr
-func (col *IPv6) row(i int) net.IP {
-	src := col.col.Row(i)
-	return src[:]
+func ipV6ProtoIPV6AppendFn(col proto.ColumnOf[proto.IPv6], values ...proto.IPv6) error {
+	col.AppendArr(values)
+	return nil
 }
-
-func (col *IPv6) rowAddr(i int) netip.Addr {
-	return col.col.Row(i).ToIP()
-}
-
-var _ Interface = (*IPv6)(nil)

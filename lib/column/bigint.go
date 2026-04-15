@@ -1,232 +1,110 @@
 package column
 
 import (
-	"database/sql/driver"
 	"encoding/binary"
-	"fmt"
-	"github.com/ClickHouse/ch-go/proto"
 	"math/big"
 	"reflect"
+
+	"github.com/ClickHouse/ch-go/proto"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 )
 
-type BigInt struct {
-	size   int
-	chType Type
-	name   string
-	signed bool
-	col    proto.Column
+type (
+	Int128  = bigIntColumnWrapper[proto.Int128]
+	Int256  = bigIntColumnWrapper[proto.Int256]
+	UInt128 = bigIntColumnWrapper[proto.UInt128]
+	UInt256 = bigIntColumnWrapper[proto.UInt256]
+)
+
+func initInt128Column(name string, t Type) (*Int128, error) {
+	typedCol := getInt128TypedColumn()
+	return &bigIntColumnWrapper[proto.Int128]{Column: Column[big.Int, proto.Int128]{name: name, type_: t, typedColumn: typedCol}}, nil
 }
 
-func (col *BigInt) Reset() {
-	col.col.Reset()
+func initInt256Column(name string, t Type) (*Int256, error) {
+	typedCol := getInt256TypedColumn()
+	return &bigIntColumnWrapper[proto.Int256]{Column: Column[big.Int, proto.Int256]{name: name, type_: t, typedColumn: typedCol}}, nil
 }
 
-func (col *BigInt) Name() string {
-	return col.name
+func initUInt128Column(name string, t Type) (*UInt128, error) {
+	typedCol := getUInt128TypedColumn()
+	return &bigIntColumnWrapper[proto.UInt128]{Column: Column[big.Int, proto.UInt128]{name: name, type_: t, typedColumn: typedCol}}, nil
 }
 
-func (col *BigInt) Type() Type {
-	return col.chType
+func initUInt256Column(name string, t Type) (*UInt256, error) {
+	typedCol := getUInt256TypedColumn()
+	return &bigIntColumnWrapper[proto.UInt256]{Column: Column[big.Int, proto.UInt256]{name: name, type_: t, typedColumn: typedCol}}, nil
 }
 
-func (col *BigInt) ScanType() reflect.Type {
+// Int128
+func getInt128TypedColumn() typedColumn[big.Int, proto.Int128] {
+	return typedColumn[big.Int, proto.Int128]{
+		col: &proto.ColInt128{},
+		hooks: []hooks.Hook[proto.Int128]{
+			hooks.DefaultHook(bigIntProtoInt128RowFn, bigIntProtoInt128AppendFn),
+		},
+		rowFn: bigIntProtoInt128RowFn,
+	}
+}
+
+// Int256
+func getInt256TypedColumn() typedColumn[big.Int, proto.Int256] {
+	return typedColumn[big.Int, proto.Int256]{
+		col: &proto.ColInt256{},
+		hooks: []hooks.Hook[proto.Int256]{
+			hooks.DefaultHook(bigIntProtoInt256RowFn, bigIntProtoInt256AppendFn),
+		},
+		rowFn: bigIntProtoInt256RowFn,
+	}
+}
+
+// UInt128
+func getUInt128TypedColumn() typedColumn[big.Int, proto.UInt128] {
+	return typedColumn[big.Int, proto.UInt128]{
+		col: &proto.ColUInt128{},
+		hooks: []hooks.Hook[proto.UInt128]{
+			hooks.DefaultHook(bigIntProtoUInt128RowFn, bigIntProtoUInt128AppendFn),
+		},
+		rowFn: bigIntProtoUInt128RowFn,
+	}
+}
+
+// UInt256
+func getUInt256TypedColumn() typedColumn[big.Int, proto.UInt256] {
+	return typedColumn[big.Int, proto.UInt256]{
+		col: &proto.ColUInt256{},
+		hooks: []hooks.Hook[proto.UInt256]{
+			hooks.DefaultHook(bigIntProtoUInt256RowFn, bigIntProtoUInt256AppendFn),
+		},
+		rowFn: bigIntProtoUInt256RowFn,
+	}
+}
+
+// ==== BigInt column wrapper =========
+
+type bigIntColumnWrapper[T proto.Int128 | proto.UInt128 | proto.Int256 | proto.UInt256] struct {
+	Column[big.Int, T]
+}
+
+// We need a custom ScanType method because for BigInt columns it should return reflect.TypeFor[*big.Int])(),
+// while the generic implementation will return reflect.TypeFor[big.Int])().
+func (*bigIntColumnWrapper[T]) ScanType() reflect.Type {
 	return scanTypeBigInt
 }
 
-func (col *BigInt) Rows() int {
-	return col.col.Rows()
-}
+// ==== BigInt row fn =================
 
-func (col *BigInt) Row(i int, ptr bool) any {
-	value := col.row(i)
-	if ptr {
-		return value
-	}
-	return *value
-}
-
-func (col *BigInt) ScanRow(dest any, row int) error {
-	switch d := dest.(type) {
-	case *big.Int:
-		*d = *col.row(row)
-	case **big.Int:
-		*d = new(big.Int)
-		**d = *col.row(row)
-	default:
-		return &ColumnConverterError{
-			Op:   "ScanRow",
-			To:   fmt.Sprintf("%T", dest),
-			From: string(col.chType),
+func endianSwap(src []byte, not bool) {
+	for i := 0; i < len(src)/2; i++ {
+		if not {
+			src[i], src[len(src)-i-1] = ^src[len(src)-i-1], ^src[i]
+		} else {
+			src[i], src[len(src)-i-1] = src[len(src)-i-1], src[i]
 		}
 	}
-	return nil
 }
 
-func (col *BigInt) Append(v any) (nulls []uint8, err error) {
-	switch v := v.(type) {
-	case []big.Int:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			col.append(&v[i])
-		}
-	case []*big.Int:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			switch {
-			case v[i] != nil:
-				col.append(v[i])
-			default:
-				nulls[i] = 1
-				col.append(big.NewInt(0))
-			}
-		}
-	default:
-		if valuer, ok := v.(driver.Valuer); ok {
-			val, err := valuer.Value()
-			if err != nil {
-				return nil, &ColumnConverterError{
-					Op:   "Append",
-					To:   string(col.chType),
-					From: fmt.Sprintf("%T", v),
-					Hint: "could not get driver.Valuer value",
-				}
-			}
-			return col.Append(val)
-		}
-		return nil, &ColumnConverterError{
-			Op:   "Append",
-			To:   string(col.chType),
-			From: fmt.Sprintf("%T", v),
-		}
-	}
-	return
-}
-
-func (col *BigInt) AppendRow(v any) error {
-	switch v := v.(type) {
-	case big.Int:
-		col.append(&v)
-	case *big.Int:
-		switch {
-		case v != nil:
-			col.append(v)
-		default:
-			col.append(big.NewInt(0))
-		}
-	case nil:
-		col.append(big.NewInt(0))
-	default:
-		if valuer, ok := v.(driver.Valuer); ok {
-			val, err := valuer.Value()
-			if err != nil {
-				return &ColumnConverterError{
-					Op:   "AppendRow",
-					To:   string(col.chType),
-					From: fmt.Sprintf("%T", v),
-					Hint: "could not get driver.Valuer value",
-				}
-			}
-			return col.AppendRow(val)
-		}
-		return &ColumnConverterError{
-			Op:   "AppendRow",
-			To:   string(col.chType),
-			From: fmt.Sprintf("%T", v),
-		}
-	}
-	return nil
-}
-
-func (col *BigInt) Decode(reader *proto.Reader, rows int) error {
-	return col.col.DecodeColumn(reader, rows)
-}
-
-func (col *BigInt) Encode(buffer *proto.Buffer) {
-	col.col.EncodeColumn(buffer)
-}
-
-func (col *BigInt) row(i int) *big.Int {
-	b := make([]byte, col.size)
-	switch vCol := col.col.(type) {
-	case *proto.ColInt128:
-		v := vCol.Row(i)
-		binary.LittleEndian.PutUint64(b[0:64/8], v.Low)
-		binary.LittleEndian.PutUint64(b[64/8:128/8], v.High)
-		return rawToBigInt(b, true)
-	case *proto.ColUInt128:
-		v := vCol.Row(i)
-		binary.LittleEndian.PutUint64(b[0:64/8], v.Low)
-		binary.LittleEndian.PutUint64(b[64/8:128/8], v.High)
-		return rawToBigInt(b, false)
-	case *proto.ColInt256:
-		v := vCol.Row(i)
-		binary.LittleEndian.PutUint64(b[0:64/8], v.Low.Low)
-		binary.LittleEndian.PutUint64(b[64/8:128/8], v.Low.High)
-		binary.LittleEndian.PutUint64(b[128/8:192/8], v.High.Low)
-		binary.LittleEndian.PutUint64(b[192/8:256/8], v.High.High)
-		return rawToBigInt(b, true)
-	case *proto.ColUInt256:
-		v := vCol.Row(i)
-		binary.LittleEndian.PutUint64(b[0:64/8], v.Low.Low)
-		binary.LittleEndian.PutUint64(b[64/8:128/8], v.Low.High)
-		binary.LittleEndian.PutUint64(b[128/8:192/8], v.High.Low)
-		binary.LittleEndian.PutUint64(b[192/8:256/8], v.High.High)
-		return rawToBigInt(b, false)
-	}
-	return big.NewInt(0)
-}
-
-func (col *BigInt) append(v *big.Int) {
-	dest := make([]byte, col.size)
-	bigIntToRaw(dest, new(big.Int).Set(v))
-	switch v := col.col.(type) {
-	case *proto.ColInt128:
-		v.Append(proto.Int128{
-			Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
-			High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
-		})
-	case *proto.ColUInt128:
-		v.Append(proto.UInt128{
-			Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
-			High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
-		})
-	case *proto.ColInt256:
-		v.Append(proto.Int256{
-			Low: proto.UInt128{
-				Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
-				High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
-			},
-			High: proto.UInt128{
-				Low:  binary.LittleEndian.Uint64(dest[128/8 : 192/8]),
-				High: binary.LittleEndian.Uint64(dest[192/8 : 256/8]),
-			},
-		})
-	case *proto.ColUInt256:
-		v.Append(proto.UInt256{
-			Low: proto.UInt128{
-				Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
-				High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
-			},
-			High: proto.UInt128{
-				Low:  binary.LittleEndian.Uint64(dest[128/8 : 192/8]),
-				High: binary.LittleEndian.Uint64(dest[192/8 : 256/8]),
-			},
-		})
-	}
-}
-
-func bigIntToRaw(dest []byte, v *big.Int) {
-	var sign int
-	if v.Sign() < 0 {
-		v.Not(v).FillBytes(dest)
-		sign = -1
-	} else {
-		v.FillBytes(dest)
-	}
-	endianSwap(dest, sign < 0)
-}
-
-func rawToBigInt(v []byte, signed bool) *big.Int {
+func rawToBigInt(v []byte, signed bool) big.Int {
 	// LittleEndian to BigEndian
 	endianSwap(v, false)
 	var lt = new(big.Int)
@@ -241,17 +119,114 @@ func rawToBigInt(v []byte, signed bool) *big.Int {
 	} else {
 		lt.SetBytes(v)
 	}
-	return lt
+	return *lt
 }
 
-func endianSwap(src []byte, not bool) {
-	for i := 0; i < len(src)/2; i++ {
-		if not {
-			src[i], src[len(src)-i-1] = ^src[len(src)-i-1], ^src[i]
-		} else {
-			src[i], src[len(src)-i-1] = src[len(src)-i-1], src[i]
-		}
+func bigIntProtoInt128RowFn(col proto.ColumnOf[proto.Int128], i int) big.Int {
+	b := make([]byte, 16)
+	v := col.Row(i)
+	binary.LittleEndian.PutUint64(b[0:64/8], v.Low)
+	binary.LittleEndian.PutUint64(b[64/8:128/8], v.High)
+	return rawToBigInt(b, true)
+}
+
+func bigIntProtoUInt128RowFn(col proto.ColumnOf[proto.UInt128], i int) big.Int {
+	b := make([]byte, 16)
+	v := col.Row(i)
+	binary.LittleEndian.PutUint64(b[0:64/8], v.Low)
+	binary.LittleEndian.PutUint64(b[64/8:128/8], v.High)
+	return rawToBigInt(b, false)
+}
+
+func bigIntProtoInt256RowFn(col proto.ColumnOf[proto.Int256], i int) big.Int {
+	b := make([]byte, 32)
+	v := col.Row(i)
+	binary.LittleEndian.PutUint64(b[0:64/8], v.Low.Low)
+	binary.LittleEndian.PutUint64(b[64/8:128/8], v.Low.High)
+	binary.LittleEndian.PutUint64(b[128/8:192/8], v.High.Low)
+	binary.LittleEndian.PutUint64(b[192/8:256/8], v.High.High)
+	return rawToBigInt(b, true)
+}
+
+func bigIntProtoUInt256RowFn(col proto.ColumnOf[proto.UInt256], i int) big.Int {
+	b := make([]byte, 32)
+	v := col.Row(i)
+	binary.LittleEndian.PutUint64(b[0:64/8], v.Low.Low)
+	binary.LittleEndian.PutUint64(b[64/8:128/8], v.Low.High)
+	binary.LittleEndian.PutUint64(b[128/8:192/8], v.High.Low)
+	binary.LittleEndian.PutUint64(b[192/8:256/8], v.High.High)
+	return rawToBigInt(b, false)
+}
+
+// ==== BigInt append fn ==============
+
+func bigIntToRaw(dest []byte, v *big.Int) {
+	var sign int
+	if v.Sign() < 0 {
+		v.Not(v).FillBytes(dest)
+		sign = -1
+	} else {
+		v.FillBytes(dest)
 	}
+	endianSwap(dest, sign < 0)
 }
 
-var _ Interface = (*BigInt)(nil)
+func bigIntProtoInt128AppendFn(col proto.ColumnOf[proto.Int128], values ...big.Int) error {
+	dest := make([]byte, 16)
+	for i := range values {
+		bigIntToRaw(dest, new(big.Int).Set(&values[i]))
+		col.Append(proto.Int128{
+			Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
+			High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
+		})
+	}
+	return nil
+}
+
+func bigIntProtoUInt128AppendFn(col proto.ColumnOf[proto.UInt128], values ...big.Int) error {
+	dest := make([]byte, 16)
+	for i := range values {
+		bigIntToRaw(dest, new(big.Int).Set(&values[i]))
+		col.Append(proto.UInt128{
+			Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
+			High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
+		})
+	}
+	return nil
+}
+
+func bigIntProtoInt256AppendFn(col proto.ColumnOf[proto.Int256], values ...big.Int) error {
+	dest := make([]byte, 32)
+	for i := range values {
+		bigIntToRaw(dest, new(big.Int).Set(&values[i]))
+		col.Append(proto.Int256{
+			Low: proto.UInt128{
+				Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
+				High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
+			},
+			High: proto.UInt128{
+				Low:  binary.LittleEndian.Uint64(dest[128/8 : 192/8]),
+				High: binary.LittleEndian.Uint64(dest[192/8 : 256/8]),
+			},
+		})
+	}
+	return nil
+}
+
+func bigIntProtoUInt256AppendFn(col proto.ColumnOf[proto.UInt256], values ...big.Int) error {
+	dest := make([]byte, 32)
+	for i := range values {
+		bigIntToRaw(dest, new(big.Int).Set(&values[i]))
+		col.Append(proto.UInt256{
+			Low: proto.UInt128{
+				Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
+				High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
+			},
+			High: proto.UInt128{
+				Low:  binary.LittleEndian.Uint64(dest[128/8 : 192/8]),
+				High: binary.LittleEndian.Uint64(dest[192/8 : 256/8]),
+			},
+		})
+	}
+	return nil
+}

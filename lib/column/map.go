@@ -4,9 +4,10 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"fmt"
-	"github.com/ClickHouse/ch-go/proto"
 	"reflect"
 	"strings"
+
+	"github.com/ClickHouse/ch-go/proto"
 )
 
 // https://github.com/ClickHouse/ClickHouse/blob/master/src/Columns/ColumnMap.cpp
@@ -14,9 +15,49 @@ type Map struct {
 	keys     Interface
 	values   Interface
 	chType   Type
-	offsets  Int64
+	offsets  *Int64
 	scanType reflect.Type
 	name     string
+}
+
+func initMapColumn(name string, t Type, sc *ServerContext) (*Map, error) {
+	col := &Map{
+		name:   name,
+		chType: t,
+	}
+
+	types := make([]string, 2, 2)
+	typeParams := t.params()
+	idx := strings.Index(typeParams, ",")
+	if strings.HasPrefix(typeParams, "Enum") {
+		idx = strings.Index(typeParams, "),") + 1
+	}
+	if idx > 0 {
+		types[0] = typeParams[:idx]
+		types[1] = typeParams[idx+1:]
+	}
+	if types[0] != "" && types[1] != "" {
+		var err error
+		if col.offsets, err = initInt64Column("", "Int64"); err != nil {
+			return nil, err
+		}
+		if col.keys, err = Type(strings.TrimSpace(types[0])).Column(col.name, sc); err != nil {
+			return nil, err
+		}
+		if col.values, err = Type(strings.TrimSpace(types[1])).Column(col.name, sc); err != nil {
+			return nil, err
+		}
+
+		if col.keys.ScanType().Comparable() {
+			col.scanType = reflect.MapOf(
+				col.keys.ScanType(),
+				col.values.ScanType(),
+			)
+			return col, nil
+		}
+	}
+
+	return nil, &UnsupportedColumnTypeError{t: t}
 }
 
 type OrderedMap interface {
@@ -46,39 +87,6 @@ func (col *Map) Name() string {
 	return col.name
 }
 
-func (col *Map) parse(t Type, sc *ServerContext) (_ Interface, err error) {
-	col.chType = t
-	types := make([]string, 2, 2)
-	typeParams := t.params()
-	idx := strings.Index(typeParams, ",")
-	if strings.HasPrefix(typeParams, "Enum") {
-		idx = strings.Index(typeParams, "),") + 1
-	}
-	if idx > 0 {
-		types[0] = typeParams[:idx]
-		types[1] = typeParams[idx+1:]
-	}
-	if types[0] != "" && types[1] != "" {
-		if col.keys, err = Type(strings.TrimSpace(types[0])).Column(col.name, sc); err != nil {
-			return nil, err
-		}
-		if col.values, err = Type(strings.TrimSpace(types[1])).Column(col.name, sc); err != nil {
-			return nil, err
-		}
-
-		if col.keys.ScanType().Comparable() {
-			col.scanType = reflect.MapOf(
-				col.keys.ScanType(),
-				col.values.ScanType(),
-			)
-			return col, nil
-		}
-	}
-	return nil, &UnsupportedColumnTypeError{
-		t: t,
-	}
-}
-
 func (col *Map) Type() Type {
 	return col.chType
 }
@@ -88,7 +96,7 @@ func (col *Map) ScanType() reflect.Type {
 }
 
 func (col *Map) Rows() int {
-	return col.offsets.col.Rows()
+	return col.offsets.Rows()
 }
 
 func (col *Map) Row(i int, ptr bool) any {
@@ -180,9 +188,9 @@ func (col *Map) AppendRow(v any) error {
 		}
 		var prev int64
 		if n := col.offsets.Rows(); n != 0 {
-			prev = col.offsets.col.Row(n - 1)
+			prev = col.offsets.typedColumn.col.Row(n - 1)
 		}
-		col.offsets.col.Append(prev + size)
+		col.offsets.typedColumn.col.Append(prev + size)
 		return nil
 	}
 
@@ -201,9 +209,9 @@ func (col *Map) AppendRow(v any) error {
 		}
 		var prev int64
 		if n := col.offsets.Rows(); n != 0 {
-			prev = col.offsets.col.Row(n - 1)
+			prev = col.offsets.typedColumn.col.Row(n - 1)
 		}
-		col.offsets.col.Append(prev + size)
+		col.offsets.typedColumn.col.Append(prev + size)
 		return nil
 	}
 
@@ -224,9 +232,9 @@ func (col *Map) AppendRow(v any) error {
 		}
 		var prev int64
 		if n := col.offsets.Rows(); n != 0 {
-			prev = col.offsets.col.Row(n - 1)
+			prev = col.offsets.typedColumn.col.Row(n - 1)
 		}
-		col.offsets.col.Append(prev + size)
+		col.offsets.typedColumn.col.Append(prev + size)
 		return nil
 	}
 
@@ -253,11 +261,11 @@ func (col *Map) AppendRow(v any) error {
 }
 
 func (col *Map) Decode(reader *proto.Reader, rows int) error {
-	if err := col.offsets.col.DecodeColumn(reader, rows); err != nil {
+	if err := col.offsets.Decode(reader, rows); err != nil {
 		return err
 	}
 	if i := col.offsets.Rows(); i != 0 {
-		size := int(col.offsets.col.Row(i - 1))
+		size := int(col.offsets.typedColumn.col.Row(i - 1))
 		if err := col.keys.Decode(reader, size); err != nil {
 			return err
 		}
@@ -267,7 +275,7 @@ func (col *Map) Decode(reader *proto.Reader, rows int) error {
 }
 
 func (col *Map) Encode(buffer *proto.Buffer) {
-	col.offsets.col.EncodeColumn(buffer)
+	col.offsets.Encode(buffer)
 	col.keys.Encode(buffer)
 	col.values.Encode(buffer)
 }
@@ -306,10 +314,10 @@ func (col *Map) row(n int) reflect.Value {
 		value = reflect.MakeMap(col.scanType)
 	)
 	if n != 0 {
-		prev = col.offsets.col.Row(n - 1)
+		prev = col.offsets.typedColumn.col.Row(n - 1)
 	}
 	var (
-		size = int(col.offsets.col.Row(n) - prev)
+		size = int(col.offsets.typedColumn.col.Row(n) - prev)
 		from = int(prev)
 	)
 	for next := 0; next < size; next++ {
@@ -334,10 +342,10 @@ func (col *Map) row(n int) reflect.Value {
 func (col *Map) orderedRow(n int) ([]any, []any) {
 	var prev int64
 	if n != 0 {
-		prev = col.offsets.col.Row(n - 1)
+		prev = col.offsets.typedColumn.col.Row(n - 1)
 	}
 	var (
-		size = int(col.offsets.col.Row(n) - prev)
+		size = int(col.offsets.typedColumn.col.Row(n) - prev)
 		from = int(prev)
 	)
 	keys := make([]any, size)

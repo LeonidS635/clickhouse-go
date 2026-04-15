@@ -2,48 +2,40 @@ package column
 
 import (
 	"errors"
+
 	"github.com/ClickHouse/ch-go/proto"
-	"reflect"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 )
 
-type Nothing struct {
-	name string
-	col  proto.ColNothing
+type Nothing = Column[any, proto.Nothing]
+
+func initNothingColumn(name string, t Type) (*Nothing, error) {
+	typedCol := getNothingTypeColumn()
+	return &Nothing{name: name, type_: t, typedColumn: typedCol}, nil
 }
 
-func (col *Nothing) Reset() {
-	col.col.Reset()
-}
-
-func (col Nothing) Name() string {
-	return col.name
-}
-
-func (Nothing) Type() Type             { return "Nothing" }
-func (Nothing) ScanType() reflect.Type { return reflect.TypeOf((*any)(nil)) }
-func (Nothing) Rows() int              { return 0 }
-func (Nothing) Row(int, bool) any      { return nil }
-func (Nothing) ScanRow(any, int) error {
-	return nil
-}
-func (Nothing) Append(any) ([]uint8, error) {
-	return nil, &Error{
-		ColumnType: "Nothing",
-		Err:        errors.New("data type values can't be stored in tables"),
+// Nothing
+func getNothingTypeColumn() typedColumn[any, proto.Nothing] {
+	return typedColumn[any, proto.Nothing]{
+		col: new(proto.ColNothing),
+		hooks: []hooks.Hook[proto.Nothing]{
+			hooks.DefaultHook(nothingRowsFn, nothingAppendFn),
+		},
+		rowFn: nothingRowsFn,
 	}
 }
-func (col Nothing) AppendRow(any) error {
+
+// ==== Nothing row fn ================
+
+func nothingRowsFn(col proto.ColumnOf[proto.Nothing], row int) any {
+	return nil
+}
+
+// ==== Nothing append fn =============
+
+func nothingAppendFn(col proto.ColumnOf[proto.Nothing], values ...any) error {
 	return &Error{
 		ColumnType: "Nothing",
 		Err:        errors.New("data type values can't be stored in tables"),
 	}
 }
-
-func (col Nothing) Decode(reader *proto.Reader, rows int) error {
-	return col.col.DecodeColumn(reader, rows)
-}
-
-func (Nothing) Encode(buffer *proto.Buffer) {
-}
-
-var _ Interface = (*Nothing)(nil)

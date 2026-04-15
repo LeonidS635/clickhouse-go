@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"reflect"
+	"regexp"
 	"strings"
 	"time"
 
@@ -13,6 +14,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
+
+// column names which match this must be escaped - see https://clickhouse.com/docs/en/sql-reference/syntax/#identifiers
+var escapeColRegex = regexp.MustCompile("^[a-zA-Z_][0-9a-zA-Z_]*$")
+
+// to escape and unescape special chars
+var colEscape = strings.NewReplacer("`", "\\`", "\\", "\\\\")
+var colUnEscape = strings.NewReplacer("\\`", "`", "\\\\", "\\")
 
 type Tuple struct {
 	chType  Type
@@ -22,23 +30,12 @@ type Tuple struct {
 	index   map[string]int // map from col name to offset in columns
 }
 
-func (col *Tuple) Reset() {
-	for i := range col.columns {
-		col.columns[i].Reset()
+func initTupleColumn(name string, t Type, sc *ServerContext) (*Tuple, error) {
+	col := &Tuple{
+		name:   name,
+		chType: t,
 	}
-}
 
-func (col *Tuple) Name() string {
-	return col.name
-}
-
-type namedCol struct {
-	name    string
-	colType Type
-}
-
-func (col *Tuple) parse(t Type, sc *ServerContext) (_ Interface, err error) {
-	col.chType = t
 	var (
 		element       []rune
 		elements      []namedCol
@@ -90,12 +87,26 @@ func (col *Tuple) parse(t Type, sc *ServerContext) (_ Interface, err error) {
 		col.index[ct.name] = i
 	}
 	col.isNamed = isNamed
+
 	if len(col.columns) != 0 {
 		return col, nil
 	}
-	return nil, &UnsupportedColumnTypeError{
-		t: t,
+	return nil, &UnsupportedColumnTypeError{t: t}
+}
+
+func (col *Tuple) Reset() {
+	for i := range col.columns {
+		col.columns[i].Reset()
 	}
+}
+
+func (col *Tuple) Name() string {
+	return col.name
+}
+
+type namedCol struct {
+	name    string
+	colType Type
 }
 
 func (col *Tuple) Type() Type {
@@ -266,7 +277,7 @@ func (col *Tuple) scanMap(targetMap reflect.Value, row int) error {
 				}
 			}
 		case *Nested:
-			aCol := dCol.Interface.(*Array)
+			aCol := dCol.baseCol.(*Array)
 			subSlice, err := aCol.scan(targetMap.Type().Elem(), row)
 			if err != nil {
 				return err
@@ -336,7 +347,7 @@ func (col *Tuple) scanStruct(targetStruct reflect.Value, row int) error {
 				}
 			}
 		case *Nested:
-			aCol := dCol.Interface.(*Array)
+			aCol := dCol.baseCol.(*Array)
 			subSlice, err := aCol.scan(sField.Type(), row)
 			if err != nil {
 				return err
@@ -375,7 +386,7 @@ func (col *Tuple) scanSlice(targetType reflect.Type, row int) (reflect.Value, er
 			}
 			rSlice = reflect.Append(rSlice, value)
 		case *Nested:
-			aCol := dCol.Interface.(*Array)
+			aCol := dCol.baseCol.(*Array)
 			subSlice, err := aCol.scan(rSlice.Type().Elem(), row)
 			if err != nil {
 				return reflect.Value{}, err

@@ -7,14 +7,15 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"fmt"
-	"github.com/ClickHouse/ch-go/proto"
-	"github.com/google/uuid"
-	"github.com/paulmach/orb"
-	"github.com/shopspring/decimal"
 	"math/big"
 	"net"
 	"net/netip"
 	"time"
+
+	"github.com/ClickHouse/ch-go/proto"
+	"github.com/google/uuid"
+	"github.com/paulmach/orb"
+	"github.com/shopspring/decimal"
 )
 
 // appendRowPlain is a reflection-free realisation of append for plain arrays.

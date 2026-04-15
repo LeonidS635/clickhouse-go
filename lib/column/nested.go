@@ -2,17 +2,18 @@ package column
 
 import (
 	"fmt"
-	"github.com/ClickHouse/ch-go/proto"
 	"strings"
 )
 
-type Nested struct {
-	Interface
-	name string
-}
+type Nested = ColumnWrapper
 
-func (col *Nested) Reset() {
-	col.Interface.Reset()
+func initNestedColumn(name string, t Type, sc *ServerContext) (*Nested, error) {
+	columns := fmt.Sprintf("Array(Tuple(%s))", asDDL(nestedColumns(t.params())))
+	if baseCol, err := initArrayColumn(name, Type(columns), sc); err == nil {
+		return &ColumnWrapper{name: name, type_: Type(columns), baseCol: baseCol}, nil
+	} else {
+		return nil, err
+	}
 }
 
 func asDDL(cols []namedCol) string {
@@ -21,14 +22,6 @@ func asDDL(cols []namedCol) string {
 		sCols[i] = fmt.Sprintf("%s %s", cols[i].name, cols[i].colType)
 	}
 	return strings.Join(sCols, ", ")
-}
-
-func (col *Nested) parse(t Type, sc *ServerContext) (_ Interface, err error) {
-	columns := fmt.Sprintf("Array(Tuple(%s))", asDDL(nestedColumns(t.params())))
-	if col.Interface, err = (&Array{name: col.name}).parse(Type(columns), sc); err != nil {
-		return nil, err
-	}
-	return col, nil
 }
 
 func nestedColumns(raw string) (columns []namedCol) {
@@ -68,23 +61,3 @@ func nestedColumns(raw string) (columns []namedCol) {
 	}
 	return
 }
-
-func (col *Nested) ReadStatePrefix(reader *proto.Reader) error {
-	if serialize, ok := col.Interface.(CustomSerialization); ok {
-		if err := serialize.ReadStatePrefix(reader); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func (col *Nested) WriteStatePrefix(buffer *proto.Buffer) error {
-	if serialize, ok := col.Interface.(CustomSerialization); ok {
-		if err := serialize.WriteStatePrefix(buffer); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-var _ Interface = (*Nested)(nil)

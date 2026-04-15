@@ -6,10 +6,11 @@ package column
 import (
 	"database/sql"
 	"encoding/json"
+	"time"
+
 	"github.com/ClickHouse/ch-go/proto"
 	"github.com/google/uuid"
 	"github.com/paulmach/orb"
-	"time"
 )
 
 // inferClickHouseTypeFromGoType takes a Go interface{} and converts it to a ClickHouse type.

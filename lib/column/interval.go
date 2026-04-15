@@ -3,90 +3,58 @@ package column
 import (
 	"errors"
 	"fmt"
-	"github.com/ClickHouse/ch-go/proto"
-	"reflect"
 	"strings"
+
+	"github.com/ClickHouse/ch-go/proto"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 )
 
-type Interval struct {
-	chType Type
-	name   string
-	col    proto.ColInt64
-}
+type Interval = Column[string, int64]
 
-func (col *Interval) Reset() {
-	col.col.Reset()
-}
-
-func (col *Interval) Name() string {
-	return col.name
-}
-
-func (col *Interval) parse(t Type) (Interface, error) {
-	switch col.chType = t; col.chType {
-	case "IntervalNanosecond", "IntervalMicrosecond", "IntervalMillisecond", "IntervalSecond", "IntervalMinute", "IntervalHour", "IntervalDay", "IntervalWeek", "IntervalMonth", "IntervalQuarter", "IntervalYear":
-		return col, nil
+func initIntervalColumn(name string, t Type) (*Interval, error) {
+	typedCol, err := getIntervalTypedColumn(t)
+	if err != nil {
+		return nil, err
 	}
-	return nil, &UnsupportedColumnTypeError{
+	return &Interval{name: name, type_: t, typedColumn: typedCol}, nil
+}
+
+// Interval
+func getIntervalTypedColumn(t Type) (typedColumn[string, int64], error) {
+	switch t {
+	case "IntervalNanosecond", "IntervalMicrosecond", "IntervalMillisecond", "IntervalSecond", "IntervalMinute", "IntervalHour", "IntervalDay", "IntervalWeek", "IntervalMonth", "IntervalQuarter", "IntervalYear":
+		return typedColumn[string, int64]{
+			col: &proto.ColInt64{},
+			hooks: []hooks.Hook[int64]{
+				hooks.DefaultHook(intervalRowFn(t), intervalAppendFn),
+			},
+			rowFn: intervalRowFn(t),
+		}, nil
+	}
+	return typedColumn[string, int64]{}, &UnsupportedColumnTypeError{
 		t: t,
 	}
 }
 
-func (col *Interval) Type() Type             { return col.chType }
-func (col *Interval) ScanType() reflect.Type { return scanTypeString }
-func (col *Interval) Rows() int              { return col.col.Rows() }
-func (col *Interval) Row(i int, ptr bool) any {
-	val := col.row(i)
-	if ptr {
-		return &val
-	}
-	return val
-}
-func (col *Interval) ScanRow(dest any, row int) error {
-	switch d := dest.(type) {
-	case *string:
-		*d = col.row(row)
-	case **string:
-		*d = new(string)
-		**d = col.row(row)
-	default:
-		return &ColumnConverterError{
-			Op:   "ScanRow",
-			To:   fmt.Sprintf("%T", dest),
-			From: "Interval",
+// ==== Interval row fn ===============
+
+func intervalRowFn(t Type) func(col proto.ColumnOf[int64], row int) string {
+	return func(col proto.ColumnOf[int64], row int) string {
+		value := col.Row(row)
+
+		str := fmt.Sprintf("%d %s", col.Row(row), strings.TrimPrefix(string(t), "Interval"))
+		if value > 1 {
+			str += "s"
 		}
-	}
-	return nil
-}
-
-func (Interval) Append(any) ([]uint8, error) {
-	return nil, &Error{
-		ColumnType: "Interval",
-		Err:        errors.New("data type values can't be stored in tables"),
+		return str
 	}
 }
 
-func (Interval) AppendRow(any) error {
+// ==== Interval append fn ============
+
+func intervalAppendFn(_ proto.ColumnOf[int64], _ ...string) error {
 	return &Error{
 		ColumnType: "Interval",
 		Err:        errors.New("data type values can't be stored in tables"),
 	}
 }
-
-func (col *Interval) Decode(reader *proto.Reader, rows int) error {
-	return col.col.DecodeColumn(reader, rows)
-}
-
-func (Interval) Encode(buffer *proto.Buffer) {
-}
-
-func (col *Interval) row(i int) string {
-	val := col.col.Row(i)
-	v := fmt.Sprintf("%d %s", val, strings.TrimPrefix(string(col.chType), "Interval"))
-	if val > 1 {
-		v += "s"
-	}
-	return v
-}
-
-var _ Interface = (*Interval)(nil)

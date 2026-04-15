@@ -2,290 +2,145 @@ package column
 
 import (
 	"database/sql"
-	"database/sql/driver"
 	"fmt"
-	"reflect"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/ClickHouse/ch-go/proto"
 
+	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/timezone"
-)
-
-var (
-	minDateTime, _ = time.Parse("2006-01-02 15:04:05", "1970-01-01 00:00:00")
-	maxDateTime, _ = time.Parse("2006-01-02 15:04:05", "2105-12-31 23:59:59")
 )
 
 const (
 	defaultDateTimeFormatNoZone   = "2006-01-02 15:04:05"
 	defaultDateTimeFormatWithZone = "2006-01-02 15:04:05 -07:00"
+
+	defaultDateTime64FormatNoZone   = "2006-01-02 15:04:05.999999999"
+	defaultDateTime64FormatWithZone = "2006-01-02 15:04:05.999999999 -07:00"
 )
 
-type DateTime struct {
-	chType Type
-	name   string
-	col    proto.ColDateTime
-}
+type (
+	DateTime   = Column[time.Time, time.Time]
+	DateTime64 = DateTime64Column
+)
 
-func (col *DateTime) Reset() {
-	col.col.Reset()
-}
-
-func (col *DateTime) Name() string {
-	return col.name
-}
-
-func (col *DateTime) parse(t Type, tz *time.Location) (_ *DateTime, err error) {
-	if col.chType = t; col.chType == "DateTime" {
-		col.col.Location = tz
-		return col, nil
-	}
-	var name = strings.TrimSuffix(strings.TrimPrefix(string(t), "DateTime('"), "')")
-	timezone, err := timezone.Load(name)
+func initDateTimeColumn(name string, t Type, location *time.Location) (*DateTime, error) {
+	typedCol, err := getDateTimeTypedColumn(t, location)
 	if err != nil {
 		return nil, err
 	}
-	col.col.Location = timezone
-	return col, nil
+	return &DateTime{name: name, type_: t, typedColumn: typedCol}, nil
 }
 
-func (col *DateTime) Type() Type {
-	return col.chType
-}
-
-func (col *DateTime) ScanType() reflect.Type {
-	return scanTypeTime
-}
-
-func (col *DateTime) Rows() int {
-	return col.col.Rows()
-}
-
-func (col *DateTime) Row(i int, ptr bool) any {
-	value := col.row(i)
-	if ptr {
-		return &value
+func initDateTime64Column(name string, t Type, location *time.Location) (*DateTime64, error) {
+	typedCol, err := getDateTime64TypedColumn(t, location)
+	if err != nil {
+		return nil, err
 	}
-	return value
+	return &DateTime64{Column[time.Time, time.Time]{name: name, type_: t, typedColumn: typedCol}}, nil
 }
 
-func (col *DateTime) ScanRow(dest any, row int) error {
-	switch d := dest.(type) {
-	case *time.Time:
-		*d = col.row(row)
-	case **time.Time:
-		*d = new(time.Time)
-		**d = col.row(row)
-	case *int64:
-		*d = col.row(row).Unix()
-	case **int64:
-		*d = new(int64)
-		**d = col.row(row).Unix()
-	case *sql.NullTime:
-		return d.Scan(col.row(row))
-	default:
-		if scan, ok := dest.(sql.Scanner); ok {
-			return scan.Scan(col.row(row))
-		}
-		return &ColumnConverterError{
-			Op:   "ScanRow",
-			To:   fmt.Sprintf("%T", dest),
-			From: "DateTime",
-		}
-	}
-	return nil
-}
+// DateTime
+func getDateTimeTypedColumn(t Type, location *time.Location) (typedColumn[time.Time, time.Time], error) {
+	if t != "DateTime" {
+		name := strings.TrimSuffix(strings.TrimPrefix(string(t), "DateTime('"), "')")
 
-func (col *DateTime) Append(v any) (nulls []uint8, err error) {
-	switch v := v.(type) {
-	// we assume int64 is in seconds and don't currently scale to the precision
-	case []int64:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			col.col.Append(time.Unix(v[i], 0))
-		}
-	case []*int64:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			switch {
-			case v[i] != nil:
-				col.col.Append(time.Unix(*v[i], 0))
-			default:
-				col.col.Append(time.Time{})
-				nulls[i] = 1
-			}
-		}
-	case []time.Time:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			col.col.Append(v[i])
-		}
-
-	case []*time.Time:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			switch {
-			case v[i] != nil:
-				col.col.Append(*v[i])
-			default:
-				nulls[i] = 1
-				col.col.Append(time.Time{})
-			}
-		}
-	case []sql.NullTime:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			col.AppendRow(v[i])
-		}
-	case []*sql.NullTime:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			if v[i] == nil {
-				nulls[i] = 1
-			}
-			col.AppendRow(v[i])
-		}
-	case []string:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			value, err := col.parseDateTime(v[i])
-			if err != nil {
-				return nil, err
-			}
-			col.col.Append(value)
-		}
-	case []*string:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			switch {
-			case v[i] == nil || *v[i] == "":
-				nulls[i] = 1
-				col.col.Append(time.Time{})
-			default:
-				value, err := col.parseDateTime(*v[i])
-				if err != nil {
-					return nil, err
-				}
-				col.col.Append(value)
-			}
-		}
-	default:
-		if valuer, ok := v.(driver.Valuer); ok {
-			val, err := valuer.Value()
-			if err != nil {
-				return nil, &ColumnConverterError{
-					Op:   "Append",
-					To:   "DateTime",
-					From: fmt.Sprintf("%T", v),
-					Hint: "could not get driver.Valuer value",
-				}
-			}
-			return col.Append(val)
-		}
-		return nil, &ColumnConverterError{
-			Op:   "Append",
-			To:   "DateTime",
-			From: fmt.Sprintf("%T", v),
-		}
-	}
-	return
-}
-
-func (col *DateTime) AppendRow(v any) error {
-	switch v := v.(type) {
-	// we assume int64 is in seconds and don't currently scale to the precision
-	case int64:
-		col.col.Append(time.Unix(v, 0))
-	case *int64:
-		switch {
-		case v != nil:
-			col.col.Append(time.Unix(*v, 0))
-		default:
-			col.col.Append(time.Time{})
-		}
-	case time.Time:
-		col.col.Append(v)
-	case *time.Time:
-		switch {
-		case v != nil:
-			col.col.Append(*v)
-		default:
-			col.col.Append(time.Time{})
-		}
-	case sql.NullTime:
-		switch v.Valid {
-		case true:
-			col.col.Append(v.Time)
-		default:
-			col.col.Append(time.Time{})
-		}
-	case *sql.NullTime:
-		switch v.Valid {
-		case true:
-			col.col.Append(v.Time)
-		default:
-			col.col.Append(time.Time{})
-		}
-	case nil:
-		col.col.Append(time.Time{})
-	case string:
-		dateTime, err := col.parseDateTime(v)
+		var err error
+		location, err = timezone.Load(name)
 		if err != nil {
-			return err
-		}
-		col.col.Append(dateTime)
-	case *string:
-		if v == nil || *v == "" {
-			col.col.Append(time.Time{})
-		} else {
-			dateTime, err := col.parseDateTime(*v)
-			if err != nil {
-				return err
-			}
-			col.col.Append(dateTime)
-		}
-	default:
-		if valuer, ok := v.(driver.Valuer); ok {
-			val, err := valuer.Value()
-			if err != nil {
-				return &ColumnConverterError{
-					Op:   "AppendRow",
-					To:   "DateTime",
-					From: fmt.Sprintf("%T", v),
-					Hint: "could not get driver.Valuer value",
-				}
-			}
-			return col.AppendRow(val)
-		}
-		s, ok := v.(fmt.Stringer)
-		if ok {
-			return col.AppendRow(s.String())
-		}
-		return &ColumnConverterError{
-			Op:   "AppendRow",
-			To:   "DateTime",
-			From: fmt.Sprintf("%T", v),
+			return typedColumn[time.Time, time.Time]{}, err
 		}
 	}
-	return nil
+
+	return typedColumn[time.Time, time.Time]{
+		col: &proto.ColDateTime{Location: location},
+		hooks: []hooks.Hook[time.Time]{
+			hooks.DefaultHook[time.Time](hooks.DefaultRowFn, hooks.DefaultAppendFn),
+			hooks.DefaultHook(nil, dateTimeStringAppendFn),
+			hooks.DefaultHook(dateTimeInt64RowFn, dateTimeInt64AppendFn),
+			hooks.SQLNullHook[time.Time, sql.NullTime](hooks.DefaultRowFn, hooks.DefaultAppendFn),
+			hooks.Hook[time.Time]{
+				AppendRowHook: func(col proto.ColumnOf[time.Time], value any) (bool, error) {
+					if s, ok := value.(fmt.Stringer); ok {
+						return true, dateTimeStringAppendFn(col, s.String())
+					}
+					return false, nil
+				},
+			},
+		},
+		rowFn: hooks.DefaultRowFn[time.Time],
+	}, nil
 }
 
-func (col *DateTime) Decode(reader *proto.Reader, rows int) error {
-	return col.col.DecodeColumn(reader, rows)
+// DateTime64
+func getDateTime64TypedColumn(t Type, location *time.Location) (typedColumn[time.Time, time.Time], error) {
+	col := &proto.ColDateTime64{}
+	switch params := strings.Split(t.params(), ","); len(params) {
+	case 2:
+		precision, err := strconv.ParseInt(params[0], 10, 8)
+		if err != nil {
+			return typedColumn[time.Time, time.Time]{}, err
+		}
+		p := byte(precision)
+		col.WithPrecision(proto.Precision(p))
+		location, err = timezone.Load(params[1][2 : len(params[1])-1])
+		if err != nil {
+			return typedColumn[time.Time, time.Time]{}, err
+		}
+		col.WithLocation(location)
+	case 1:
+		precision, err := strconv.ParseInt(params[0], 10, 8)
+		if err != nil {
+			return typedColumn[time.Time, time.Time]{}, err
+		}
+		p := byte(precision)
+		col.WithPrecision(proto.Precision(p))
+		col.WithLocation(location)
+	default:
+		return typedColumn[time.Time, time.Time]{}, &UnsupportedColumnTypeError{t: t}
+	}
+
+	return typedColumn[time.Time, time.Time]{
+		col: col,
+		hooks: []hooks.Hook[time.Time]{
+			hooks.DefaultHook(dateTime64RowFn(location), hooks.DefaultAppendFn),
+			hooks.DefaultHook(nil, dateTime64StringAppendFn),
+			hooks.DefaultHook(dateTime64Int64RowFn(location), dateTime64Int64AppendFn),
+			hooks.SQLNullHook[time.Time, sql.NullTime](dateTime64RowFn(location), hooks.DefaultAppendFn),
+			hooks.Hook[time.Time]{
+				AppendRowHook: func(col proto.ColumnOf[time.Time], value any) (bool, error) {
+					if s, ok := value.(fmt.Stringer); ok {
+						return true, dateTime64StringAppendFn(col, s.String())
+					}
+					return false, nil
+				},
+			},
+		},
+		rowFn: dateTime64RowFn(location),
+	}, nil
 }
 
-func (col *DateTime) Encode(buffer *proto.Buffer) {
-	col.col.EncodeColumn(buffer)
+// ==== DateTime64Column ==============
+
+// DateTime64Column is a wrapper for Column type that has Precision method.
+type DateTime64Column struct {
+	Column[time.Time, time.Time]
 }
 
-func (col *DateTime) row(i int) time.Time {
-	v := col.col.Row(i)
-	return v
+func (c *DateTime64Column) Precision() (int64, bool) {
+	colDateTime64 := c.typedColumn.col.(*proto.ColDateTime64)
+	return int64(colDateTime64.Precision), colDateTime64.PrecisionSet
 }
 
-func (col *DateTime) parseDateTime(value string) (tv time.Time, err error) {
+// ==== Helper ========================
+
+func parseDateTime(value string) (tv time.Time, err error) {
+	if len(value) == 0 {
+		return time.Time{}, nil
+	}
+
 	if tv, err = time.Parse(defaultDateTimeFormatWithZone, value); err == nil {
 		return tv, nil
 	}
@@ -295,4 +150,81 @@ func (col *DateTime) parseDateTime(value string) (tv time.Time, err error) {
 	return time.Time{}, err
 }
 
-var _ Interface = (*DateTime)(nil)
+func parseDateTime64(value string) (tv time.Time, err error) {
+	if len(value) == 0 {
+		return time.Time{}, nil
+	}
+
+	if tv, err = time.Parse(defaultDateTime64FormatWithZone, value); err == nil {
+		return tv, nil
+	}
+	if tv, err = time.Parse(defaultDateTime64FormatNoZone, value); err == nil {
+		return getTimeWithDifferentLocation(tv, time.Local), nil
+	}
+	return time.Time{}, err
+}
+
+// ==== DateTime row fn ===============
+
+func dateTimeInt64RowFn(col proto.ColumnOf[time.Time], i int) int64 {
+	return col.Row(i).Unix()
+}
+
+// ==== DateTime append fn ============
+
+func dateTimeInt64AppendFn(col proto.ColumnOf[time.Time], values ...int64) error {
+	for i := range values {
+		col.Append(time.Unix(values[i], 0))
+	}
+	return nil
+}
+
+func dateTimeStringAppendFn(col proto.ColumnOf[time.Time], values ...string) error {
+	for i := range values {
+		v, err := parseDateTime(values[i])
+		if err != nil {
+			return err
+		}
+		col.Append(v)
+	}
+	return nil
+}
+
+// ==== DateTime64 row fn =============
+
+func dateTime64RowFn(location *time.Location) func(col proto.ColumnOf[time.Time], i int) time.Time {
+	return func(col proto.ColumnOf[time.Time], i int) time.Time {
+		time := col.Row(i)
+		if location != nil {
+			time = time.In(location)
+		}
+		return time
+	}
+}
+
+func dateTime64Int64RowFn(location *time.Location) func(col proto.ColumnOf[time.Time], i int) int64 {
+	return func(col proto.ColumnOf[time.Time], i int) int64 {
+		colDateTime64 := col.(*proto.ColDateTime64)
+		return int64(proto.ToDateTime64(dateTime64RowFn(location)(col, i), colDateTime64.Precision))
+	}
+}
+
+// ==== DateTime64 append fn ==========
+
+func dateTime64Int64AppendFn(col proto.ColumnOf[time.Time], values ...int64) error {
+	for i := range values {
+		col.Append(time.UnixMilli(values[i]))
+	}
+	return nil
+}
+
+func dateTime64StringAppendFn(col proto.ColumnOf[time.Time], values ...string) error {
+	for i := range values {
+		v, err := parseDateTime64(values[i])
+		if err != nil {
+			return err
+		}
+		col.Append(v)
+	}
+	return nil
+}

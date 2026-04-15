@@ -3,7 +3,6 @@ package column
 import (
 	"database/sql"
 	"database/sql/driver"
-	"fmt"
 	"reflect"
 	"time"
 
@@ -11,70 +10,59 @@ import (
 )
 
 type Nullable struct {
-	base     Interface
-	nulls    proto.ColUInt8
-	enable   bool
-	scanType reflect.Type
-	name     string
+	enabled bool
+
+	*ColumnWrapper
+	nullsCol proto.ColUInt8
 }
 
-func (col *Nullable) Reset() {
-	col.base.Reset()
-	col.nulls.Reset()
-}
-
-func (col *Nullable) Name() string {
-	return col.name
-}
-
-func (col *Nullable) parse(t Type, sc *ServerContext) (_ *Nullable, err error) {
-	col.enable = true
-	if col.base, err = Type(t.params()).Column(col.name, sc); err != nil {
+func initNullableColumn(name string, t Type, sc *ServerContext) (*Nullable, error) {
+	if baseCol, err := Type(t.params()).Column(name, sc); err == nil {
+		return &Nullable{enabled: true, ColumnWrapper: &ColumnWrapper{name: name, type_: t, baseCol: baseCol}}, nil
+	} else {
 		return nil, err
 	}
-	switch base := col.base.ScanType(); {
+}
+
+func (c *Nullable) Reset() {
+	c.ColumnWrapper.Reset()
+	c.nullsCol.Reset()
+}
+
+func (c *Nullable) Base() Interface {
+	return c.ColumnWrapper.baseCol
+}
+
+func (c *Nullable) ScanType() reflect.Type {
+	switch base := c.ColumnWrapper.ScanType(); {
 	case base == nil:
-		col.scanType = reflect.TypeOf(nil)
+		return reflect.TypeOf(nil)
 	case base.Kind() == reflect.Ptr:
-		col.scanType = base
+		return base
 	default:
-		col.scanType = reflect.New(base).Type()
+		return reflect.New(base).Type()
 	}
-	return col, nil
 }
 
-func (col *Nullable) Base() Interface {
-	return col.base
-}
-
-func (col *Nullable) Type() Type {
-	return "Nullable(" + col.base.Type() + ")"
-}
-
-func (col *Nullable) ScanType() reflect.Type {
-	return col.scanType
-}
-
-func (col *Nullable) Rows() int {
-	if !col.enable {
-		return col.base.Rows()
+func (c *Nullable) Rows() int {
+	if !c.enabled {
+		return c.ColumnWrapper.Rows()
 	}
-	return col.nulls.Rows()
+	return c.nullsCol.Rows()
 }
 
-func (col *Nullable) Row(i int, ptr bool) any {
-	if col.enable {
-		if col.nulls.Row(i) == 1 {
+func (c *Nullable) Row(i int, ptr bool) any {
+	if c.enabled {
+		if c.nullsCol.Row(i) == 1 {
 			return nil
 		}
 	}
-	return col.base.Row(i, true)
+	return c.ColumnWrapper.Row(i, true)
 }
 
-func (col *Nullable) ScanRow(dest any, row int) error {
-	if col.enable {
-		switch col.nulls.Row(row) {
-		case 1:
+func (c *Nullable) ScanRow(dest any, row int) error {
+	if c.enabled {
+		if c.nullsCol.Row(row) == 1 {
 			switch v := dest.(type) {
 			case **uint64:
 				*v = nil
@@ -107,21 +95,21 @@ func (col *Nullable) ScanRow(dest any, row int) error {
 			return nil
 		}
 	}
-	return col.base.ScanRow(dest, row)
+	return c.ColumnWrapper.ScanRow(dest, row)
 }
 
-func (col *Nullable) Append(v any) ([]uint8, error) {
-	nulls, err := col.base.Append(v)
+func (c *Nullable) Append(v any) ([]uint8, error) {
+	nulls, err := c.ColumnWrapper.Append(v)
 	if err != nil {
 		return nil, err
 	}
 	for i := range nulls {
-		col.nulls.Append(nulls[i])
+		c.nullsCol.Append(nulls[i])
 	}
 	return nulls, nil
 }
 
-func (col *Nullable) AppendRow(v any) error {
+func (c *Nullable) AppendRow(v any) error {
 	// Might receive double pointers like **String, because of how Nullable columns are read
 	// Unpack because we can't write double pointers
 	rv := reflect.ValueOf(v)
@@ -131,7 +119,7 @@ func (col *Nullable) AppendRow(v any) error {
 	}
 
 	if v == nil || ((rv.Kind() == reflect.Pointer || rv.Kind() == reflect.Map) && rv.IsNil()) {
-		col.nulls.Append(1)
+		c.nullsCol.Append(1)
 		// used to detect sql.Null* types
 	} else if val, ok := v.(driver.Valuer); ok {
 		val, err := val.Value()
@@ -139,53 +127,31 @@ func (col *Nullable) AppendRow(v any) error {
 			return err
 		}
 		if val == nil {
-			col.nulls.Append(1)
+			c.nullsCol.Append(1)
 		} else {
-			col.nulls.Append(0)
+			c.nullsCol.Append(0)
 		}
 	} else {
-		col.nulls.Append(0)
+		c.nullsCol.Append(0)
 	}
-	return col.base.AppendRow(v)
+	return c.ColumnWrapper.AppendRow(v)
 }
 
-func (col *Nullable) Decode(reader *proto.Reader, rows int) error {
-	if col.enable {
-		if err := col.nulls.DecodeColumn(reader, rows); err != nil {
+func (c *Nullable) Decode(reader *proto.Reader, rows int) error {
+	if c.enabled {
+		if err := c.nullsCol.DecodeColumn(reader, rows); err != nil {
 			return err
 		}
 	}
-	if err := col.base.Decode(reader, rows); err != nil {
+	if err := c.ColumnWrapper.Decode(reader, rows); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (col *Nullable) Encode(buffer *proto.Buffer) {
-	if col.enable {
-		col.nulls.EncodeColumn(buffer)
+func (c *Nullable) Encode(buffer *proto.Buffer) {
+	if c.enabled {
+		c.nullsCol.EncodeColumn(buffer)
 	}
-	col.base.Encode(buffer)
+	c.ColumnWrapper.Encode(buffer)
 }
-
-func (col *Nullable) ReadStatePrefix(reader *proto.Reader) error {
-	if serialize, ok := col.base.(CustomSerialization); ok {
-		if err := serialize.ReadStatePrefix(reader); err != nil {
-			return fmt.Errorf("failed to read prefix for Nullable base type %s: %w", col.base.Type(), err)
-		}
-	}
-
-	return nil
-}
-
-func (col *Nullable) WriteStatePrefix(buffer *proto.Buffer) error {
-	if serialize, ok := col.base.(CustomSerialization); ok {
-		if err := serialize.WriteStatePrefix(buffer); err != nil {
-			return fmt.Errorf("failed to write prefix for Nullable base type %s: %w", col.base.Type(), err)
-		}
-	}
-
-	return nil
-}
-
-var _ Interface = (*Nullable)(nil)

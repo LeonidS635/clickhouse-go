@@ -24,8 +24,12 @@ type Variant struct {
 	columnTypeIndex map[string]uint8
 }
 
-func (c *Variant) parse(t Type, sc *ServerContext) (_ *Variant, err error) {
-	c.chType = t
+func initVariantColumn(name string, t Type, sc *ServerContext) (*Variant, error) {
+	col := &Variant{
+		name:   name,
+		chType: t,
+	}
+
 	var (
 		element       []rune
 		elements      []Type
@@ -62,23 +66,20 @@ func (c *Variant) parse(t Type, sc *ServerContext) (_ *Variant, err error) {
 
 	appendElement()
 
-	c.columnTypeIndex = make(map[string]uint8, len(elements))
+	col.columnTypeIndex = make(map[string]uint8, len(elements))
 	for _, columnType := range elements {
 		column, err := columnType.Column("", sc)
 		if err != nil {
 			return nil, err
 		}
 
-		c.addColumn(column)
+		col.addColumn(column)
 	}
 
-	if len(c.columns) != 0 {
-		return c, nil
+	if len(col.columns) != 0 {
+		return col, nil
 	}
-
-	return nil, &UnsupportedColumnTypeError{
-		t: t,
-	}
+	return nil, &UnsupportedColumnTypeError{t: t}
 }
 
 func (c *Variant) addColumn(col Interface) {

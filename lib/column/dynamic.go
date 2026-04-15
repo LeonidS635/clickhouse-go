@@ -39,43 +39,45 @@ type Dynamic struct {
 	deprecated deprecatedDynamic
 }
 
-func (c *Dynamic) parse(t Type, sc *ServerContext) (_ *Dynamic, err error) {
-	c.chType = t
-	c.sc = sc
-	tStr := string(t)
-
-	c.columnIndexByType = make(map[string]int)
+func initDynamicColumn(name string, t Type, sc *ServerContext) (*Dynamic, error) {
+	col := &Dynamic{
+		name:              name,
+		chType:            t,
+		sc:                sc,
+		columnIndexByType: make(map[string]int),
+	}
 
 	if !supportsFlatDynamicJSON(sc) {
 		// SharedVariant is special, and does not count against totalTypes
 		sv, _ := Type("SharedVariant").Column("", sc)
-		c.addColumn(sv)
+		col.addColumn(sv)
 
-		c.deprecated.maxTypes = DefaultMaxDynamicTypes
-		c.totalTypes = 0 // Reset to 0 after adding SharedVariant
+		col.deprecated.maxTypes = DefaultMaxDynamicTypes
+		col.totalTypes = 0 // Reset to 0 after adding SharedVariant
 	}
 
-	if tStr == "Dynamic" {
-		return c, nil
+	typeStr := string(t)
+	if typeStr == "Dynamic" {
+		return col, nil
 	}
 
-	if !strings.HasPrefix(tStr, "Dynamic(") || !strings.HasSuffix(tStr, ")") {
+	if !strings.HasPrefix(typeStr, "Dynamic(") || !strings.HasSuffix(typeStr, ")") {
 		return nil, &UnsupportedColumnTypeError{t: t}
 	}
 
 	if !supportsFlatDynamicJSON(sc) {
-		typeParamsStr := strings.TrimPrefix(tStr, "Dynamic(")
+		typeParamsStr := strings.TrimPrefix(typeStr, "Dynamic(")
 		typeParamsStr = strings.TrimSuffix(typeParamsStr, ")")
 
 		if strings.HasPrefix(typeParamsStr, "max_types=") {
 			v := strings.TrimPrefix(typeParamsStr, "max_types=")
 			if maxTypes, err := strconv.Atoi(v); err == nil {
-				c.deprecated.maxTypes = maxTypes
+				col.deprecated.maxTypes = maxTypes
 			}
 		}
 	}
 
-	return c, nil
+	return col, nil
 }
 
 func (c *Dynamic) addColumn(col Interface) int {

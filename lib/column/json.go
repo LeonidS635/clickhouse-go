@@ -26,7 +26,7 @@ type JSON struct {
 
 	serializationVersion uint64
 
-	jsonStrings String
+	jsonStrings *String
 
 	typedPaths      []string
 	typedPathsIndex map[string]int
@@ -44,27 +44,34 @@ type JSON struct {
 	maxDynamicTypes int
 }
 
-func (c *JSON) parse(t Type, sc *ServerContext) (_ *JSON, err error) {
-	c.chType = t
-	c.sc = sc
-	tStr := string(t)
-
-	c.serializationVersion = JSONUnsetSerializationVersion
-	c.typedPathsIndex = make(map[string]int)
-	c.skipPathsIndex = make(map[string]int)
-	c.dynamicPathsIndex = make(map[string]int)
-	c.maxDynamicPaths = DefaultMaxDynamicPaths
-	c.maxDynamicTypes = DefaultMaxDynamicTypes
-
-	if tStr == "JSON" {
-		return c, nil
+func initJSONColumn(name string, t Type, sc *ServerContext) (*JSON, error) {
+	col := &JSON{
+		name:                 name,
+		chType:               t,
+		sc:                   sc,
+		serializationVersion: JSONUnsetSerializationVersion,
+		typedPathsIndex:      make(map[string]int),
+		skipPathsIndex:       make(map[string]int),
+		dynamicPathsIndex:    make(map[string]int),
+		maxDynamicPaths:      DefaultMaxDynamicPaths,
+		maxDynamicTypes:      DefaultMaxDynamicTypes,
 	}
 
-	if !strings.HasPrefix(tStr, "JSON(") || !strings.HasSuffix(tStr, ")") {
+	var err error
+	if col.jsonStrings, err = initStringColumn("", "String"); err != nil {
+		return nil, err
+	}
+
+	typeStr := string(t)
+	if typeStr == "JSON" {
+		return col, nil
+	}
+
+	if !strings.HasPrefix(typeStr, "JSON(") || !strings.HasSuffix(typeStr, ")") {
 		return nil, &UnsupportedColumnTypeError{t: t}
 	}
 
-	typePartsStr := strings.TrimPrefix(tStr, "JSON(")
+	typePartsStr := strings.TrimPrefix(typeStr, "JSON(")
 	typePartsStr = strings.TrimSuffix(typePartsStr, ")")
 
 	typeParts := splitWithDelimiters(typePartsStr)
@@ -74,7 +81,7 @@ func (c *JSON) parse(t Type, sc *ServerContext) (_ *JSON, err error) {
 		if strings.HasPrefix(typePart, "max_dynamic_paths=") {
 			v := strings.TrimPrefix(typePart, "max_dynamic_paths=")
 			if maxPaths, err := strconv.Atoi(v); err == nil {
-				c.maxDynamicPaths = maxPaths
+				col.maxDynamicPaths = maxPaths
 			}
 
 			continue
@@ -83,7 +90,7 @@ func (c *JSON) parse(t Type, sc *ServerContext) (_ *JSON, err error) {
 		if strings.HasPrefix(typePart, "max_dynamic_types=") {
 			v := strings.TrimPrefix(typePart, "max_dynamic_types=")
 			if maxTypes, err := strconv.Atoi(v); err == nil {
-				c.maxDynamicTypes = maxTypes
+				col.maxDynamicTypes = maxTypes
 			}
 
 			continue
@@ -92,8 +99,8 @@ func (c *JSON) parse(t Type, sc *ServerContext) (_ *JSON, err error) {
 		if strings.HasPrefix(typePart, "SKIP REGEXP") {
 			pattern := strings.TrimPrefix(typePart, "SKIP REGEXP")
 			pattern = strings.Trim(pattern, " '")
-			c.skipPaths = append(c.skipPaths, pattern)
-			c.skipPathsIndex[pattern] = len(c.skipPaths) - 1
+			col.skipPaths = append(col.skipPaths, pattern)
+			col.skipPathsIndex[pattern] = len(col.skipPaths) - 1
 
 			continue
 		}
@@ -101,8 +108,8 @@ func (c *JSON) parse(t Type, sc *ServerContext) (_ *JSON, err error) {
 		if strings.HasPrefix(typePart, "SKIP") {
 			path := strings.TrimPrefix(typePart, "SKIP")
 			path = strings.Trim(path, " `")
-			c.skipPaths = append(c.skipPaths, path)
-			c.skipPathsIndex[path] = len(c.skipPaths) - 1
+			col.skipPaths = append(col.skipPaths, path)
+			col.skipPathsIndex[path] = len(col.skipPaths) - 1
 
 			continue
 		}
@@ -115,18 +122,18 @@ func (c *JSON) parse(t Type, sc *ServerContext) (_ *JSON, err error) {
 		typedPath := strings.Trim(typedPathParts[0], "`")
 		typeName := strings.TrimSpace(typedPathParts[1])
 
-		c.typedPaths = append(c.typedPaths, typedPath)
-		c.typedPathsIndex[typedPath] = len(c.typedPaths) - 1
+		col.typedPaths = append(col.typedPaths, typedPath)
+		col.typedPathsIndex[typedPath] = len(col.typedPaths) - 1
 
-		col, err := Type(typeName).Column("", sc)
+		typedCol, err := Type(typeName).Column("", sc)
 		if err != nil {
 			return nil, fmt.Errorf("failed to init column of type \"%s\" at path \"%s\": %w", typeName, typedPath, err)
 		}
 
-		c.typedColumns = append(c.typedColumns, col)
+		col.typedColumns = append(col.typedColumns, typedCol)
 	}
 
-	return c, nil
+	return col, nil
 }
 
 func (c *JSON) hasTypedPath(path string) bool {

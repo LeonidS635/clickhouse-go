@@ -1,39 +1,35 @@
 package column
 
 import (
-	"database/sql"
-	"database/sql/driver"
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"math/big"
-	"reflect"
 	"strconv"
 	"strings"
 
 	"github.com/ClickHouse/ch-go/proto"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 
 	"github.com/shopspring/decimal"
 )
 
 type Decimal struct {
-	chType    Type
 	scale     int
 	precision int
-	name      string
-	col       proto.Column
+
+	Interface
 }
 
-func (col *Decimal) Name() string {
-	return col.name
+func (c *Decimal) Scale() int64 {
+	return int64(c.scale)
 }
 
-func (col *Decimal) Reset() {
-	col.col.Reset()
+func (c *Decimal) Precision() int64 {
+	return int64(c.precision)
 }
 
-func (col *Decimal) parse(t Type) (_ *Decimal, err error) {
-	col.chType = t
+func initDecimalColumn(name string, t Type) (*Decimal, error) {
 	params := strings.Split(t.params(), ",")
 	if len(params) != 2 {
 		return nil, fmt.Errorf("invalid Decimal format: '%s'", t)
@@ -41,264 +37,195 @@ func (col *Decimal) parse(t Type) (_ *Decimal, err error) {
 	params[0] = strings.TrimSpace(params[0])
 	params[1] = strings.TrimSpace(params[1])
 
-	if col.precision, err = strconv.Atoi(params[0]); err != nil {
+	var precision, scale int
+	var err error
+
+	if precision, err = strconv.Atoi(params[0]); err != nil {
 		return nil, fmt.Errorf("'%s' is not Decimal type: %s", t, err)
-	} else if col.precision < 1 {
+	} else if precision < 1 {
 		return nil, errors.New("wrong precision of Decimal type")
 	}
 
-	if col.scale, err = strconv.Atoi(params[1]); err != nil {
+	if scale, err = strconv.Atoi(params[1]); err != nil {
 		return nil, fmt.Errorf("'%s' is not Decimal type: %s", t, err)
-	} else if col.scale < 0 || col.scale > col.precision {
+	} else if scale < 0 || scale > precision {
 		return nil, errors.New("wrong scale of Decimal type")
 	}
+
+	var col Interface
 	switch {
-	case col.precision <= 9:
-		col.col = &proto.ColDecimal32{}
-	case col.precision <= 18:
-		col.col = &proto.ColDecimal64{}
-	case col.precision <= 38:
-		col.col = &proto.ColDecimal128{}
+	case precision <= 9:
+		col = &Column[decimal.Decimal, proto.Decimal32]{name: name, type_: t, typedColumn: getDecimal32TypedColumn(scale)}
+	case precision <= 18:
+		col = &Column[decimal.Decimal, proto.Decimal64]{name: name, type_: t, typedColumn: getDecimal64TypedColumn(scale)}
+	case precision <= 38:
+		col = &Column[decimal.Decimal, proto.Decimal128]{name: name, type_: t, typedColumn: getDecimal128TypedColumn(scale)}
 	default:
-		col.col = &proto.ColDecimal256{}
+		col = &Column[decimal.Decimal, proto.Decimal256]{name: name, type_: t, typedColumn: getDecimal256TypedColumn(scale)}
 	}
-	return col, nil
+	return &Decimal{scale: scale, precision: precision, Interface: col}, nil
 }
 
-func (col *Decimal) Type() Type {
-	return col.chType
-}
-
-func (col *Decimal) ScanType() reflect.Type {
-	return scanTypeDecimal
-}
-
-func (col *Decimal) Rows() int {
-	return col.col.Rows()
-}
-
-func (col *Decimal) Row(i int, ptr bool) any {
-	value := col.row(i)
-	if ptr {
-		return value
+// Decimal32
+func getDecimal32TypedColumn(scale int) typedColumn[decimal.Decimal, proto.Decimal32] {
+	return typedColumn[decimal.Decimal, proto.Decimal32]{
+		col: &proto.ColDecimal32{},
+		hooks: []hooks.Hook[proto.Decimal32]{
+			hooks.DefaultHook(decimalDecimal32RowFn(scale), decimalDecimal32AppendFn(scale)),
+			hooks.DefaultHook(nil, decimalStringAppendFn(decimalDecimal32AppendFn(scale))),
+		},
+		rowFn: decimalDecimal32RowFn(scale),
 	}
-	return *value
 }
 
-func (col *Decimal) row(i int) *decimal.Decimal {
-	var value decimal.Decimal
-	switch vCol := col.col.(type) {
-	case *proto.ColDecimal32:
-		v := vCol.Row(i)
-		value = decimal.New(int64(v), int32(-col.scale))
-	case *proto.ColDecimal64:
-		v := vCol.Row(i)
-		value = decimal.New(int64(v), int32(-col.scale))
-	case *proto.ColDecimal128:
-		v := vCol.Row(i)
+// Decimal64
+func getDecimal64TypedColumn(scale int) typedColumn[decimal.Decimal, proto.Decimal64] {
+	return typedColumn[decimal.Decimal, proto.Decimal64]{
+		col: &proto.ColDecimal64{},
+		hooks: []hooks.Hook[proto.Decimal64]{
+			hooks.DefaultHook(decimalDecimal64RowFn(scale), decimalDecimal64AppendFn(scale)),
+			hooks.DefaultHook(nil, decimalStringAppendFn(decimalDecimal64AppendFn(scale))),
+		},
+		rowFn: decimalDecimal64RowFn(scale),
+	}
+}
+
+// Decimal128
+func getDecimal128TypedColumn(scale int) typedColumn[decimal.Decimal, proto.Decimal128] {
+	return typedColumn[decimal.Decimal, proto.Decimal128]{
+		col: &proto.ColDecimal128{},
+		hooks: []hooks.Hook[proto.Decimal128]{
+			hooks.DefaultHook(decimalDecimal128RowFn(scale), decimalDecimal128AppendFn(scale)),
+			hooks.DefaultHook(nil, decimalStringAppendFn(decimalDecimal128AppendFn(scale))),
+		},
+		rowFn: decimalDecimal128RowFn(scale),
+	}
+}
+
+// Decimal256
+func getDecimal256TypedColumn(scale int) typedColumn[decimal.Decimal, proto.Decimal256] {
+	return typedColumn[decimal.Decimal, proto.Decimal256]{
+		col: &proto.ColDecimal256{},
+		hooks: []hooks.Hook[proto.Decimal256]{
+			hooks.DefaultHook(decimalDecimal256RowFn(scale), decimalDecimal256AppendFn(scale)),
+			hooks.DefaultHook(nil, decimalStringAppendFn(decimalDecimal256AppendFn(scale))),
+		},
+		rowFn: decimalDecimal256RowFn(scale),
+	}
+}
+
+// ==== Decimal row fn ================
+
+func decimalDecimal32RowFn(scale int) func(col proto.ColumnOf[proto.Decimal32], row int) decimal.Decimal {
+	return func(col proto.ColumnOf[proto.Decimal32], row int) decimal.Decimal {
+		value := col.Row(row)
+		return decimal.New(int64(value), int32(-scale))
+	}
+}
+
+func decimalDecimal64RowFn(scale int) func(col proto.ColumnOf[proto.Decimal64], row int) decimal.Decimal {
+	return func(col proto.ColumnOf[proto.Decimal64], row int) decimal.Decimal {
+		value := col.Row(row)
+		return decimal.New(int64(value), int32(-scale))
+	}
+}
+
+func decimalDecimal128RowFn(scale int) func(col proto.ColumnOf[proto.Decimal128], row int) decimal.Decimal {
+	return func(col proto.ColumnOf[proto.Decimal128], row int) decimal.Decimal {
+		value := col.Row(row)
 		b := make([]byte, 16)
-		binary.LittleEndian.PutUint64(b[0:64/8], v.Low)
-		binary.LittleEndian.PutUint64(b[64/8:128/8], v.High)
+		binary.LittleEndian.PutUint64(b[0:64/8], value.Low)
+		binary.LittleEndian.PutUint64(b[64/8:128/8], value.High)
 		bv := rawToBigInt(b, true)
-		value = decimal.NewFromBigInt(bv, int32(-col.scale))
-	case *proto.ColDecimal256:
-		v := vCol.Row(i)
+		return decimal.NewFromBigInt(&bv, int32(-scale))
+	}
+}
+
+func decimalDecimal256RowFn(scale int) func(col proto.ColumnOf[proto.Decimal256], row int) decimal.Decimal {
+	return func(col proto.ColumnOf[proto.Decimal256], row int) decimal.Decimal {
+		value := col.Row(row)
 		b := make([]byte, 32)
-		binary.LittleEndian.PutUint64(b[0:64/8], v.Low.Low)
-		binary.LittleEndian.PutUint64(b[64/8:128/8], v.Low.High)
-		binary.LittleEndian.PutUint64(b[128/8:192/8], v.High.Low)
-		binary.LittleEndian.PutUint64(b[192/8:256/8], v.High.High)
+		binary.LittleEndian.PutUint64(b[0:64/8], value.Low.Low)
+		binary.LittleEndian.PutUint64(b[64/8:128/8], value.Low.High)
+		binary.LittleEndian.PutUint64(b[128/8:192/8], value.High.Low)
+		binary.LittleEndian.PutUint64(b[192/8:256/8], value.High.High)
 		bv := rawToBigInt(b, true)
-		value = decimal.NewFromBigInt(bv, int32(-col.scale))
+		return decimal.NewFromBigInt(&bv, int32(-scale))
 	}
-	return &value
 }
 
-func (col *Decimal) ScanRow(dest any, row int) error {
-	switch d := dest.(type) {
-	case *decimal.Decimal:
-		*d = *col.row(row)
-	case **decimal.Decimal:
-		*d = new(decimal.Decimal)
-		**d = *col.row(row)
-	default:
-		if scan, ok := dest.(sql.Scanner); ok {
-			return scan.Scan(*col.row(row))
+// ==== Decimal append fn ================
+
+func decimalDecimal32AppendFn(scale int) func(col proto.ColumnOf[proto.Decimal32], values ...decimal.Decimal) error {
+	return func(col proto.ColumnOf[proto.Decimal32], values ...decimal.Decimal) error {
+		for _, v := range values {
+			var part uint32
+			part = uint32(decimal.NewFromBigInt(v.Coefficient(), v.Exponent()+int32(scale)).IntPart())
+			col.Append(proto.Decimal32(part))
 		}
-		return &ColumnConverterError{
-			Op:   "ScanRow",
-			To:   fmt.Sprintf("%T", dest),
-			From: "Decimal",
-		}
+		return nil
 	}
-	return nil
 }
 
-func (col *Decimal) Append(v any) (nulls []uint8, err error) {
-	switch v := v.(type) {
-	case []decimal.Decimal:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			col.append(&v[i])
+func decimalDecimal64AppendFn(scale int) func(col proto.ColumnOf[proto.Decimal64], values ...decimal.Decimal) error {
+	return func(col proto.ColumnOf[proto.Decimal64], values ...decimal.Decimal) error {
+		for _, v := range values {
+			var part uint64
+			part = uint64(decimal.NewFromBigInt(v.Coefficient(), v.Exponent()+int32(scale)).IntPart())
+			col.Append(proto.Decimal64(part))
 		}
-	case []*decimal.Decimal:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			switch {
-			case v[i] != nil:
-				col.append(v[i])
-			default:
-				nulls[i] = 1
-				value := decimal.New(0, 0)
-				col.append(&value)
-			}
-		}
-	case []string:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			d, err := decimal.NewFromString(v[i])
-			if err != nil {
-				return nil, fmt.Errorf("could not convert \"%v\" to decimal: %w", v[i], err)
-			}
-			col.append(&d)
-		}
-	case []*string:
-		nulls = make([]uint8, len(v))
-		for i := range v {
-			if v[i] == nil {
-				nulls[i] = 1
-				value := decimal.New(0, 0)
-				col.append(&value)
-
-				continue
-			}
-
-			d, err := decimal.NewFromString(*v[i])
-			if err != nil {
-				return nil, fmt.Errorf("could not convert \"%v\" to decimal: %w", *v[i], err)
-			}
-			col.append(&d)
-		}
-	default:
-		if valuer, ok := v.(driver.Valuer); ok {
-			val, err := valuer.Value()
-			if err != nil {
-				return nil, &ColumnConverterError{
-					Op:   "Append",
-					To:   string(col.chType),
-					From: fmt.Sprintf("%T", v),
-					Hint: "could not get driver.Valuer value",
-				}
-			}
-			return col.Append(val)
-		}
-		return nil, &ColumnConverterError{
-			Op:   "Append",
-			To:   string(col.chType),
-			From: fmt.Sprintf("%T", v),
-		}
+		return nil
 	}
-	return
 }
 
-func (col *Decimal) AppendRow(v any) error {
-	value := decimal.New(0, 0)
-	switch v := v.(type) {
-	case decimal.Decimal:
-		value = v
-	case *decimal.Decimal:
-		if v != nil {
-			value = *v
-		}
-	case string:
-		d, err := decimal.NewFromString(v)
-		if err != nil {
-			return fmt.Errorf("could not convert \"%v\" to decimal: %w", v, err)
-		}
-		value = d
-	case *string:
-		if v != nil {
-			d, err := decimal.NewFromString(*v)
-			if err != nil {
-				return fmt.Errorf("could not convert \"%v\" to decimal: %w", *v, err)
-			}
-			value = d
-		}
-	case nil:
-	default:
-		if valuer, ok := v.(driver.Valuer); ok {
-			val, err := valuer.Value()
-			if err != nil {
-				return &ColumnConverterError{
-					Op:   "AppendRow",
-					To:   string(col.chType),
-					From: fmt.Sprintf("%T", v),
-					Hint: "could not get driver.Valuer value",
-				}
-			}
-			return col.AppendRow(val)
-		}
-		return &ColumnConverterError{
-			Op:   "AppendRow",
-			To:   string(col.chType),
-			From: fmt.Sprintf("%T", v),
-		}
-	}
-	col.append(&value)
-	return nil
-}
-
-func (col *Decimal) append(v *decimal.Decimal) {
-	switch vCol := col.col.(type) {
-	case *proto.ColDecimal32:
-		var part uint32
-		part = uint32(decimal.NewFromBigInt(v.Coefficient(), v.Exponent()+int32(col.scale)).IntPart())
-		vCol.Append(proto.Decimal32(part))
-	case *proto.ColDecimal64:
-		var part uint64
-		part = uint64(decimal.NewFromBigInt(v.Coefficient(), v.Exponent()+int32(col.scale)).IntPart())
-		vCol.Append(proto.Decimal64(part))
-	case *proto.ColDecimal128:
-		var bi *big.Int
-		bi = decimal.NewFromBigInt(v.Coefficient(), v.Exponent()+int32(col.scale)).BigInt()
-		dest := make([]byte, 16)
-		bigIntToRaw(dest, bi)
-		vCol.Append(proto.Decimal128{
-			Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
-			High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
-		})
-	case *proto.ColDecimal256:
-		var bi *big.Int
-		bi = decimal.NewFromBigInt(v.Coefficient(), v.Exponent()+int32(col.scale)).BigInt()
-		dest := make([]byte, 32)
-		bigIntToRaw(dest, bi)
-		vCol.Append(proto.Decimal256{
-			Low: proto.UInt128{
+func decimalDecimal128AppendFn(scale int) func(col proto.ColumnOf[proto.Decimal128], values ...decimal.Decimal) error {
+	return func(col proto.ColumnOf[proto.Decimal128], values ...decimal.Decimal) error {
+		for _, v := range values {
+			var bi *big.Int
+			bi = decimal.NewFromBigInt(v.Coefficient(), v.Exponent()+int32(scale)).BigInt()
+			dest := make([]byte, 16)
+			bigIntToRaw(dest, bi)
+			col.Append(proto.Decimal128{
 				Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
 				High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
-			},
-			High: proto.UInt128{
-				Low:  binary.LittleEndian.Uint64(dest[128/8 : 192/8]),
-				High: binary.LittleEndian.Uint64(dest[192/8 : 256/8]),
-			},
-		})
+			})
+		}
+		return nil
 	}
 }
 
-func (col *Decimal) Decode(reader *proto.Reader, rows int) error {
-	return col.col.DecodeColumn(reader, rows)
+func decimalDecimal256AppendFn(scale int) func(col proto.ColumnOf[proto.Decimal256], values ...decimal.Decimal) error {
+	return func(col proto.ColumnOf[proto.Decimal256], values ...decimal.Decimal) error {
+		for _, v := range values {
+			var bi *big.Int
+			bi = decimal.NewFromBigInt(v.Coefficient(), v.Exponent()+int32(scale)).BigInt()
+			dest := make([]byte, 32)
+			bigIntToRaw(dest, bi)
+			col.Append(proto.Decimal256{
+				Low: proto.UInt128{
+					Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
+					High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
+				},
+				High: proto.UInt128{
+					Low:  binary.LittleEndian.Uint64(dest[128/8 : 192/8]),
+					High: binary.LittleEndian.Uint64(dest[192/8 : 256/8]),
+				},
+			})
+		}
+		return nil
+	}
 }
 
-func (col *Decimal) Encode(buffer *proto.Buffer) {
-	col.col.EncodeColumn(buffer)
+func decimalStringAppendFn[T proto.Decimal32 | proto.Decimal64 | proto.Decimal128 | proto.Decimal256](appendFn func(col proto.ColumnOf[T], values ...decimal.Decimal) error) func(col proto.ColumnOf[T], values ...string) error {
+	return func(col proto.ColumnOf[T], values ...string) error {
+		decimals := make([]decimal.Decimal, len(values))
+		for i := range values {
+			d, err := decimal.NewFromString(values[i])
+			if err != nil {
+				return fmt.Errorf("could not convert \"%v\" to decimal: %w", values[i], err)
+			}
+			decimals[i] = d
+		}
+		return appendFn(col, decimals...)
+	}
 }
-
-func (col *Decimal) Scale() int64 {
-	return int64(col.scale)
-}
-
-func (col *Decimal) Precision() int64 {
-	return int64(col.precision)
-}
-
-var _ Interface = (*Decimal)(nil)

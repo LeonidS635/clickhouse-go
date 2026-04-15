@@ -3,70 +3,204 @@ package column
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"math"
 	"strconv"
 
 	"github.com/ClickHouse/ch-go/proto"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 )
 
-func Enum(chType Type, name string) (Interface, error) {
-	enumType, values, indexes, valid := extractEnumNamedValues(chType)
+const (
+	enum8Type  = "Enum8"
+	enum16Type = "Enum16"
+)
+
+type (
+	Enum8  = Column[string, proto.Enum8]
+	Enum16 = Column[string, proto.Enum16]
+)
+
+func initEnum8Column(name string, t Type) (*Enum8, error) {
+	typedCol, err := getEnum8TypedColumn(t)
+	if err != nil {
+		return nil, err
+	}
+	return &Enum8{name: name, type_: t, typedColumn: typedCol}, nil
+}
+
+func initEnum16Column(name string, t Type) (*Enum16, error) {
+	typedCol, err := getEnum16TypedColumn(t)
+	if err != nil {
+		return nil, err
+	}
+	return &Enum16{name: name, type_: t, typedColumn: typedCol}, nil
+}
+
+// Enum8
+func getEnum8TypedColumn(t Type) (typedColumn[string, proto.Enum8], error) {
+	_, values, indexes, valid := extractEnumNamedValues(t)
 	if !valid {
-		return nil, &Error{
-			ColumnType: string(chType),
+		return typedColumn[string, proto.Enum8]{}, &Error{
+			ColumnType: string(t),
 			Err:        errors.New("invalid Enum"),
 		}
 	}
 
-	if enumType == enum8Type {
-		enum := Enum8{
-			iv:     make(map[string]proto.Enum8, len(values)),
-			vi:     make(map[proto.Enum8]string, len(values)),
-			chType: chType,
-			name:   name,
-		}
-		for i := range values {
-			v := int8(indexes[i])
-			enum.iv[values[i]] = proto.Enum8(v)
-			enum.vi[proto.Enum8(v)] = values[i]
+	var enumValuesBitset [4]uint64
 
-			enum.enumValuesBitset[uint8(v)>>6] |= 1 << (v & 63)
-		}
-		return &enum, nil
-	}
-	enum := Enum16{
-		iv:     make(map[string]proto.Enum16, len(values)),
-		vi:     make(map[proto.Enum16]string, len(values)),
-		chType: chType,
-		name:   name,
-		// to be updated below, when ranging over all index/enum values
-		minEnum: math.MaxInt16,
-		maxEnum: math.MinInt16,
-	}
-
+	numberByValue := make(map[string]proto.Enum8, len(values))
+	valueByNumber := make(map[proto.Enum8]string, len(values))
 	for i := range values {
-		k := int16(indexes[i])
-		enum.iv[values[i]] = proto.Enum16(k)
-		enum.vi[proto.Enum16(k)] = values[i]
-		if k < enum.minEnum {
-			enum.minEnum = k
-		}
-		if k > enum.maxEnum {
-			enum.maxEnum = k
-		}
+		idx := int8(indexes[i])
+		numberByValue[values[i]] = proto.Enum8(idx)
+		valueByNumber[proto.Enum8(idx)] = values[i]
+
+		enumValuesBitset[uint8(idx)>>6] |= 1 << (idx & 63)
 	}
-	enum.continuous = (enum.maxEnum-enum.minEnum)+1 == int16(len(enum.vi))
-	return &enum, nil
+
+	return typedColumn[string, proto.Enum8]{
+		col: &proto.ColEnum8{},
+		hooks: []hooks.Hook[proto.Enum8]{
+			hooks.DefaultHook(enumRowFn(valueByNumber), enumAppendFn(t, numberByValue)),
+			hooks.DefaultHook(nil, enum8IntAppendFn[int8](t, enumValuesBitset)),
+			hooks.DefaultHook(nil, enum8IntAppendFn[int](t, enumValuesBitset)),
+			hooks.Hook[proto.Enum8]{
+				AppendRowHook: func(col proto.ColumnOf[proto.Enum8], value any) (bool, error) {
+					if s, ok := value.(fmt.Stringer); ok {
+						return true, enumAppendFn(t, numberByValue)(col, s.String())
+					}
+					return false, nil
+				},
+			},
+		},
+		rowFn: enumRowFn(valueByNumber),
+	}, nil
 }
 
-const (
-	enum8Type = "Enum8"
-	E
-	enum16Type = "Enum16"
-)
+// Enum16
+func getEnum16TypedColumn(t Type) (typedColumn[string, proto.Enum16], error) {
+	_, values, indexes, valid := extractEnumNamedValues(t)
+	if !valid {
+		return typedColumn[string, proto.Enum16]{}, &Error{
+			ColumnType: string(t),
+			Err:        errors.New("invalid Enum"),
+		}
+	}
 
-func extractEnumNamedValues(chType Type) (typ string, values []string, indexes []int, valid bool) {
-	src := []byte(chType)
+	minEnum := int16(math.MaxInt16)
+	maxEnum := int16(math.MinInt16)
+
+	numberByValue := make(map[string]proto.Enum16, len(values))
+	valueByNumber := make(map[proto.Enum16]string, len(values))
+	for i := range values {
+		idx := int16(indexes[i])
+		numberByValue[values[i]] = proto.Enum16(idx)
+		valueByNumber[proto.Enum16(idx)] = values[i]
+
+		if idx < minEnum {
+			minEnum = idx
+		}
+		if idx > maxEnum {
+			maxEnum = idx
+		}
+	}
+
+	continuous := (maxEnum-minEnum)+1 == int16(len(valueByNumber))
+
+	return typedColumn[string, proto.Enum16]{
+		col: &proto.ColEnum16{},
+		hooks: []hooks.Hook[proto.Enum16]{
+			hooks.DefaultHook(enumRowFn(valueByNumber), enumAppendFn(t, numberByValue)),
+			hooks.DefaultHook(nil, enum16Int16AppendFn(t, valueByNumber, minEnum, maxEnum, continuous)),
+			hooks.DefaultHook(nil, enum16IntAppendFn(t, valueByNumber)),
+			hooks.Hook[proto.Enum16]{
+				AppendRowHook: func(col proto.ColumnOf[proto.Enum16], value any) (bool, error) {
+					if s, ok := value.(fmt.Stringer); ok {
+						return true, enumAppendFn(t, numberByValue)(col, s.String())
+					}
+					return false, nil
+				},
+			},
+		},
+		rowFn: enumRowFn(valueByNumber),
+	}, nil
+}
+
+// ==== Enum8/16 row fn ===============
+
+func enumRowFn[T proto.Enum8 | proto.Enum16](valueByNumber map[T]string) func(col proto.ColumnOf[T], row int) string {
+	return func(col proto.ColumnOf[T], row int) string {
+		return valueByNumber[col.Row(row)]
+	}
+}
+
+// ==== Enum8/16 append fn ============
+
+func enumAppendFn[T proto.Enum8 | proto.Enum16](t Type, numberByValue map[string]T) func(col proto.ColumnOf[T], values ...string) error {
+	return func(col proto.ColumnOf[T], values ...string) error {
+		for i := range values {
+			val, ok := numberByValue[values[i]]
+			if !ok {
+				return &Error{
+					Err:        fmt.Errorf("unknown element %q", values[i]),
+					ColumnType: string(t),
+				}
+			}
+			col.Append(val)
+		}
+		return nil
+	}
+}
+
+func enum8IntAppendFn[T int | int8](t Type, enumValuesBitset [4]uint64) func(col proto.ColumnOf[proto.Enum8], values ...T) error {
+	return func(col proto.ColumnOf[proto.Enum8], values ...T) error {
+		for _, v := range values {
+			if enumValuesBitset[uint8(v)>>6]&(1<<(v&63)) == 0 {
+				return &Error{
+					Err:        fmt.Errorf("unknown element %v", v),
+					ColumnType: string(t),
+				}
+			}
+			col.Append(proto.Enum8(v))
+		}
+		return nil
+	}
+}
+
+func enum16IntAppendFn(t Type, valuesByNumber map[proto.Enum16]string) func(col proto.ColumnOf[proto.Enum16], values ...int) error {
+	return func(col proto.ColumnOf[proto.Enum16], values ...int) error {
+		for i := range values {
+			v := proto.Enum16(values[i])
+			if _, ok := valuesByNumber[v]; !ok {
+				return &Error{
+					Err:        fmt.Errorf("unknown element %v", values[i]),
+					ColumnType: string(t),
+				}
+			}
+			col.Append(v)
+		}
+		return nil
+	}
+}
+
+func enum16Int16AppendFn(t Type, valuesByNumber map[proto.Enum16]string, minEnum, maxEnum int16, continuous bool) func(col proto.ColumnOf[proto.Enum16], values ...int16) error {
+	return func(col proto.ColumnOf[proto.Enum16], values ...int16) error {
+		for _, v := range values {
+			if continuous && v >= minEnum && v <= maxEnum {
+				col.Append(proto.Enum16(v))
+			} else {
+				return enum16IntAppendFn(t, valuesByNumber)(col, int(v))
+			}
+		}
+		return nil
+	}
+}
+
+// ==== Extract params helper =========
+
+func extractEnumNamedValues(t Type) (typ string, values []string, indexes []int, valid bool) {
+	src := []byte(t)
 
 	var bracketOpen, stringOpen bool
 
@@ -91,23 +225,19 @@ func extractEnumNamedValues(chType Type) (typ string, values []string, indexes [
 			}
 
 			bracketOpen = true
-			break
 		// when inside a bracket, we can start capture value inside single quotes
 		case bracketOpen && token == '\'' && !stringOpen:
 			foundValueOffset = c + 1
 			stringOpen = true
-			break
 		// close the string and capture the value
 		case token == '\'' && stringOpen:
 			stringOpen = false
 			foundValueLen = c - foundValueOffset
 			valueFound = true
-			break
 		// escape character, skip the next character
 		case token == '\\' && stringOpen:
 			skippedValueTokens = append(skippedValueTokens, c-foundValueOffset)
 			c++
-			break
 		// capture optional index. `=` token is followed with an integer index
 		case token == '=' && !stringOpen:
 			if !valueFound {
@@ -128,7 +258,6 @@ func extractEnumNamedValues(chType Type) (typ string, values []string, indexes [
 			}
 			valueIndex = idx
 			indexFound = true
-			break
 		// capture the value and index when a comma or closing bracket is found
 		case (token == ',' || token == ')') && !stringOpen:
 			if !valueFound {
@@ -157,7 +286,6 @@ func extractEnumNamedValues(chType Type) (typ string, values []string, indexes [
 			values = append(values, string(foundName))
 			indexFound = false
 			valueFound = false
-			break
 		}
 	}
 

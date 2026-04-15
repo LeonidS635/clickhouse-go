@@ -257,10 +257,11 @@ func getTestIPv6() []net.IP {
 }
 
 func TestIPv6AppendRowInvalidIP(t *testing.T) {
-	col := column.IPv6{}
+	col, err := column.Type("IPv6").Column("test-column", nil)
+	require.NoError(t, err)
 
 	// appending string
-	err := col.AppendRow(invalidIPv6Str)
+	err = col.AppendRow(invalidIPv6Str)
 
 	require.EqualError(t, err, (&column.ColumnConverterError{
 		Op:   "Append",
@@ -276,8 +277,9 @@ func TestIPv6Append_InvalidIP(t *testing.T) {
 	}
 
 	// appending strings
-	col := column.IPv6{}
-	err := col.AppendRow(getTestIPv6()[1].String()) // add 1 valid IP
+	col, err := column.Type("IPv6").Column("test-column", nil)
+	require.NoError(t, err)
+	err = col.AppendRow(getTestIPv6()[1].String()) // add 1 valid IP
 
 	require.NoError(t, err)
 
@@ -300,7 +302,8 @@ func TestIPv6AppendRow(t *testing.T) {
 	ip := getTestIPv6()[0]
 	strIp := ip.String()
 	ipBytes := netip.MustParseAddr(strIp).As16()
-	col := column.IPv6{}
+	col, err := column.Type("IPv6").Column("test-column", nil)
+	require.NoError(t, err)
 
 	rows := []any{
 		strIp,                     // appending string
@@ -328,8 +331,9 @@ func testAppend[T any](t *testing.T, ips []net.IP, convertor func(ip net.IP) T) 
 	}
 
 	// appending strings
-	col := column.IPv6{}
-	_, err := col.Append(strIps)
+	col, err := column.Type("IPv6").Column("test-column", nil)
+	require.NoError(t, err)
+	_, err = col.Append(strIps)
 
 	require.NoError(t, err)
 	require.Equalf(t, col.Rows(), len(strIps), "AppendRow didn't add IP", "Added %d rows instead of %d", col.Rows(), len(strIps))
@@ -380,29 +384,34 @@ func testScanRow[T any](t *testing.T, col *column.IPv6, ips []net.IP, convertor 
 func TestIPv6ScanRow(t *testing.T) {
 	ips := getTestIPv6()
 
-	col := column.IPv6{}
-	_, err := col.Append(ips)
+	col, err := column.Type("IPv6").Column("test-column", nil)
+	require.NoError(t, err)
+
+	colIPv6, ok := col.(*column.IPv6)
+	require.True(t, ok)
+
+	_, err = colIPv6.Append(ips)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	// scanning ips
-	testScanRow(t, &col, ips, func(result net.IP, src net.IP) bool {
+	testScanRow(t, colIPv6, ips, func(result net.IP, src net.IP) bool {
 		return result.Equal(src)
 	})
 
 	// scanning strings
-	testScanRow(t, &col, ips, func(result string, src net.IP) bool {
+	testScanRow(t, colIPv6, ips, func(result string, src net.IP) bool {
 		return src.String() == result
 	})
 
 	// scanning string pointers
-	testScanRow(t, &col, ips, func(result *string, src net.IP) bool {
+	testScanRow(t, colIPv6, ips, func(result *string, src net.IP) bool {
 		return src.String() == *result
 	})
 
 	// scanning [16]byte
-	testScanRow(t, &col, ips, func(result [16]byte, src net.IP) bool {
+	testScanRow(t, colIPv6, ips, func(result [16]byte, src net.IP) bool {
 		expected := netip.MustParseAddr(src.String()).As16()
 		for i := range expected {
 			if expected[i] != result[i] {
@@ -413,7 +422,7 @@ func TestIPv6ScanRow(t *testing.T) {
 	})
 
 	// scanning [16]byte pointer
-	testScanRow(t, &col, ips, func(result *[16]byte, src net.IP) bool {
+	testScanRow(t, colIPv6, ips, func(result *[16]byte, src net.IP) bool {
 		expected := netip.MustParseAddr(src.String()).As16()
 		for i := range expected {
 			if expected[i] != (*result)[i] {
