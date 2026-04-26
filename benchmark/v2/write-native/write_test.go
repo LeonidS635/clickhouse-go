@@ -14,7 +14,7 @@ func getConnection() clickhouse.Conn {
 		Auth: clickhouse.Auth{
 			Database: "default",
 			Username: "default",
-			Password: "ClickHouse",
+			Password: "",
 		},
 		//Debug:           true,
 		DialTimeout:     time.Second,
