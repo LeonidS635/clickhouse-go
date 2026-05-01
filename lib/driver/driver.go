@@ -5,8 +5,9 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/ClickHouse/clickhouse-go/v2/lib/column"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
 )
 
 type ServerVersion = proto.ServerHandshake
@@ -50,11 +51,13 @@ type (
 	Row interface {
 		Err() error
 		Scan(dest ...any) error
+		TypedScan(dest ...fields.ScanField) error
 		ScanStruct(dest any) error
 	}
 	Rows interface {
 		Next() bool
 		Scan(dest ...any) error
+		TypedScan(dest ...fields.ScanField) error
 		ScanStruct(dest any) error
 		ColumnTypes() []ColumnType
 		Totals(dest ...any) error
@@ -65,6 +68,7 @@ type (
 	Batch interface {
 		Abort() error
 		Append(v ...any) error
+		TypedAppend(values ...fields.AppendField) error
 		AppendStruct(v any) error
 		Column(int) BatchColumn
 		Flush() error
@@ -77,6 +81,7 @@ type (
 	BatchColumn interface {
 		Append(any) error
 		AppendRow(any) error
+		TypedAppendRow(value fields.AppendField) error
 	}
 	ColumnType interface {
 		Name() string

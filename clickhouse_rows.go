@@ -5,6 +5,7 @@ import (
 	"io"
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
 )
 
 type rows struct {
@@ -59,6 +60,13 @@ func (r *rows) Scan(dest ...any) error {
 		return io.EOF
 	}
 	return scan(r.block, r.row, dest...)
+}
+
+func (r *rows) TypedScan(dest ...fields.ScanField) error {
+	if r.block == nil || (r.row == 0 && r.row >= r.block.Rows()) { // call without next when result is empty
+		return io.EOF
+	}
+	return typedScan(r.block, r.row, dest...)
 }
 
 func (r *rows) ScanStruct(dest any) error {
@@ -157,6 +165,23 @@ func (r *row) Scan(dest ...any) error {
 		return sql.ErrNoRows
 	}
 	if err := r.rows.Scan(dest...); err != nil {
+		return err
+	}
+	return r.rows.Close()
+}
+
+func (r *row) TypedScan(dest ...fields.ScanField) error {
+	if r.err != nil {
+		return r.err
+	}
+	if !r.rows.Next() {
+		r.rows.Close()
+		if err := r.rows.Err(); err != nil {
+			return err
+		}
+		return sql.ErrNoRows
+	}
+	if err := r.rows.TypedScan(dest...); err != nil {
 		return err
 	}
 	return r.rows.Close()

@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
 	"reflect"
+
+	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
 )
@@ -71,6 +73,26 @@ func scan(block *proto.Block, row int, dest ...any) error {
 	}
 	for i, d := range dest {
 		if err := columns[i].ScanRow(d, row-1); err != nil {
+			return &OpError{
+				Err:        err,
+				ColumnName: block.ColumnsNames()[i],
+			}
+		}
+	}
+	return nil
+}
+
+func typedScan(block *proto.Block, row int, dest ...fields.ScanField) error {
+	columns := block.Columns
+	if len(columns) != len(dest) {
+		return &OpError{
+			Op:  "TypedScan",
+			Err: fmt.Errorf("expected %d destination arguments in TypedScan, not %d", len(columns), len(dest)),
+		}
+	}
+
+	for i := range dest {
+		if err := columns[i].TypedScanRow(dest[i].Ptr, dest[i].TypeID, row-1); err != nil {
 			return &OpError{
 				Err:        err,
 				ColumnName: block.ColumnsNames()[i],

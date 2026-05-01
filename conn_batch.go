@@ -11,9 +11,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ClickHouse/clickhouse-go/v2/lib/column"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
 )
 
 var insertMatch = regexp.MustCompile(`(?i)(?:(?:--[^\n]*|#![^\n]*|#\s[^\n]*)\n\s*)*(INSERT\s+INTO\s+[^( ]+(?:\s*\([^()]*(?:\([^()]*\)[^()]*)*\))?)(?:\s*VALUES)?`)
@@ -125,6 +126,22 @@ func (b *batch) Append(v ...any) error {
 	}
 
 	if err := b.block.Append(v...); err != nil {
+		b.err = fmt.Errorf("%w: %w", ErrBatchInvalid, err)
+		b.release(err)
+		return err
+	}
+	return nil
+}
+
+func (b *batch) TypedAppend(values ...fields.AppendField) error {
+	if b.sent {
+		return ErrBatchAlreadySent
+	}
+	if b.err != nil {
+		return b.err
+	}
+
+	if err := b.block.TypedAppend(values...); err != nil {
 		b.err = fmt.Errorf("%w: %w", ErrBatchInvalid, err)
 		b.release(err)
 		return err
@@ -365,6 +382,20 @@ func (b *batchColumn) AppendRow(v any) (err error) {
 		return ErrBatchAlreadySent
 	}
 	if err = b.column.AppendRow(v); err != nil {
+		b.release(err)
+		return err
+	}
+	return nil
+}
+
+func (b *batchColumn) TypedAppendRow(value fields.AppendField) (err error) {
+	if b.err != nil {
+		return b.err
+	}
+	if b.batch.IsSent() {
+		return ErrBatchAlreadySent
+	}
+	if err = b.column.TypedAppendRow(value.Ptr, value.TypeID); err != nil {
 		b.release(err)
 		return err
 	}

@@ -3,9 +3,11 @@ package proto
 import (
 	"errors"
 	"fmt"
-	"github.com/ClickHouse/ch-go/proto"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/column"
 	"sort"
+
+	"github.com/ClickHouse/ch-go/proto"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
 )
 
 type Block struct {
@@ -49,6 +51,26 @@ func (b *Block) Append(v ...any) (err error) {
 		if err := b.Columns[i].AppendRow(v); err != nil {
 			return &BlockError{
 				Op:         "AppendRow",
+				Err:        err,
+				ColumnName: columns[i].Name(),
+			}
+		}
+	}
+	return nil
+}
+
+func (b *Block) TypedAppend(values ...fields.AppendField) (err error) {
+	columns := b.Columns
+	if len(columns) != len(values) {
+		return &BlockError{
+			Op:  "Append",
+			Err: fmt.Errorf("clickhouse: expected %d arguments, got %d", len(columns), len(values)),
+		}
+	}
+	for i := range values {
+		if err := b.Columns[i].TypedAppendRow(values[i].Ptr, values[i].TypeID); err != nil {
+			return &BlockError{
+				Op:         "TypedAppendRow",
 				Err:        err,
 				ColumnName: columns[i].Name(),
 			}
