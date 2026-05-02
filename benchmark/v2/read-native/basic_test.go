@@ -3,10 +3,11 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/ClickHouse/clickhouse-go/v2"
 	"log"
 	"testing"
 	"time"
+
+	"github.com/ClickHouse/clickhouse-go/v2"
 )
 
 func getConnection() clickhouse.Conn {
@@ -35,7 +36,32 @@ func getConnection() clickhouse.Conn {
 
 func BenchmarkRead(b *testing.B) {
 	b.Run("string", benchmarkStringRead)
+	b.Run("random-without-array", benchmarkRandomWithoutArray)
 	b.Run("random", benchmarkRandom)
+}
+
+func benchmarkRandomWithoutArray(b *testing.B) {
+	conn := getConnection()
+	b.ResetTimer()
+	rows, err := conn.Query(context.Background(), fmt.Sprintf(`SELECT number, randomString(25), now() FROM system.numbers LIMIT %d`, b.N))
+	if err != nil {
+		b.Fatal(err)
+	}
+	i := 0
+	for rows.Next() {
+		var (
+			col1 uint64
+			col2 string
+			col4 time.Time
+		)
+		if err := rows.Scan(&col1, &col2, &col4); err != nil {
+			b.Fatal(err)
+		}
+		i++
+		if i == b.N {
+			break
+		}
+	}
 }
 
 func benchmarkRandom(b *testing.B) {

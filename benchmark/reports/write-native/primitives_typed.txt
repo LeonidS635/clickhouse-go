@@ -1,0 +1,350 @@
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitives/uint64-16         	12402732	        98.76 ns/op	      89 B/op	       2 allocs/op
+BenchmarkWritePrimitives/int64-16          	14721676	        93.99 ns/op	      81 B/op	       2 allocs/op
+BenchmarkWritePrimitives/float64-16        	15351590	        98.39 ns/op	      80 B/op	       2 allocs/op
+BenchmarkWritePrimitives/bool-16           	29157896	        45.52 ns/op	      24 B/op	       2 allocs/op
+BenchmarkWritePrimitives/string-16         	 5909260	       285.8 ns/op	     309 B/op	       4 allocs/op
+BenchmarkWritePrimitives/date-16           	13611705	       106.6 ns/op	      54 B/op	       2 allocs/op
+BenchmarkWritePrimitives/datetime-16       	15239276	        99.27 ns/op	      73 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_int64-16 	16316629	       101.1 ns/op	     103 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_string-16         	 8091937	       194.6 ns/op	     228 B/op	       3 allocs/op
+BenchmarkWritePrimitives/nullable_datetime-16       	14899045	        99.49 ns/op	      85 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/int64_to_UInt64-16         	15128371	        97.91 ns/op	      80 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/uint32_to_Int64-16         	13431400	        99.90 ns/op	      81 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/float32_to_Float64-16      	17065844	       100.0 ns/op	      81 B/op	       2 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	21.396s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitives/uint64-16         	11662796	        97.77 ns/op	      82 B/op	       2 allocs/op
+BenchmarkWritePrimitives/int64-16          	14574628	        92.24 ns/op	      82 B/op	       2 allocs/op
+BenchmarkWritePrimitives/float64-16        	14802684	        94.28 ns/op	      81 B/op	       2 allocs/op
+BenchmarkWritePrimitives/bool-16           	31516754	        43.46 ns/op	      24 B/op	       2 allocs/op
+BenchmarkWritePrimitives/string-16         	 5904313	       280.3 ns/op	     309 B/op	       4 allocs/op
+BenchmarkWritePrimitives/date-16           	13375420	       100.2 ns/op	      54 B/op	       2 allocs/op
+BenchmarkWritePrimitives/datetime-16       	15685322	        98.52 ns/op	      73 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_int64-16 	17184632	       101.5 ns/op	     101 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_string-16         	 8596986	       187.8 ns/op	     241 B/op	       3 allocs/op
+BenchmarkWritePrimitives/nullable_datetime-16       	15773882	       102.2 ns/op	      89 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/int64_to_UInt64-16         	14073160	        98.01 ns/op	      83 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/uint32_to_Int64-16         	15173539	        98.24 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/float32_to_Float64-16      	14041190	       101.0 ns/op	      79 B/op	       2 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	21.053s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitives/uint64-16         	11742566	        97.72 ns/op	      81 B/op	       2 allocs/op
+BenchmarkWritePrimitives/int64-16          	16112372	       101.4 ns/op	      87 B/op	       2 allocs/op
+BenchmarkWritePrimitives/float64-16        	16437322	        91.65 ns/op	      86 B/op	       2 allocs/op
+BenchmarkWritePrimitives/bool-16           	31329818	        42.43 ns/op	      24 B/op	       2 allocs/op
+BenchmarkWritePrimitives/string-16         	 5672868	       273.1 ns/op	     301 B/op	       4 allocs/op
+BenchmarkWritePrimitives/date-16           	13189837	       105.5 ns/op	      54 B/op	       2 allocs/op
+BenchmarkWritePrimitives/datetime-16       	15256761	        97.23 ns/op	      73 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_int64-16 	15277652	        98.12 ns/op	      96 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_string-16         	 7819135	       204.8 ns/op	     225 B/op	       3 allocs/op
+BenchmarkWritePrimitives/nullable_datetime-16       	14533742	        96.82 ns/op	      86 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/int64_to_UInt64-16         	16305532	       102.0 ns/op	      87 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/uint32_to_Int64-16         	15049692	        94.80 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/float32_to_Float64-16      	15489808	       100.0 ns/op	      85 B/op	       2 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	21.246s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitives/uint64-16         	12418758	        96.32 ns/op	      89 B/op	       2 allocs/op
+BenchmarkWritePrimitives/int64-16          	17069595	        93.73 ns/op	      85 B/op	       2 allocs/op
+BenchmarkWritePrimitives/float64-16        	16574479	        93.97 ns/op	      86 B/op	       2 allocs/op
+BenchmarkWritePrimitives/bool-16           	31106364	        45.35 ns/op	      24 B/op	       2 allocs/op
+BenchmarkWritePrimitives/string-16         	 5694949	       270.8 ns/op	     300 B/op	       4 allocs/op
+BenchmarkWritePrimitives/date-16           	13218487	       102.8 ns/op	      54 B/op	       2 allocs/op
+BenchmarkWritePrimitives/datetime-16       	16722540	        92.96 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_int64-16 	16615446	        98.38 ns/op	     103 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_string-16         	 9524334	       182.7 ns/op	     228 B/op	       3 allocs/op
+BenchmarkWritePrimitives/nullable_datetime-16       	15449498	        92.76 ns/op	      84 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/int64_to_UInt64-16         	14847206	        93.01 ns/op	      81 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/uint32_to_Int64-16         	15353323	        93.12 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/float32_to_Float64-16      	15086913	        95.52 ns/op	      76 B/op	       2 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	21.262s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitives/uint64-16         	12115077	        94.73 ns/op	      80 B/op	       2 allocs/op
+BenchmarkWritePrimitives/int64-16          	15530938	        95.93 ns/op	      89 B/op	       2 allocs/op
+BenchmarkWritePrimitives/float64-16        	15560124	        91.19 ns/op	      89 B/op	       2 allocs/op
+BenchmarkWritePrimitives/bool-16           	30853250	        46.17 ns/op	      24 B/op	       2 allocs/op
+BenchmarkWritePrimitives/string-16         	 6839590	       271.3 ns/op	     310 B/op	       4 allocs/op
+BenchmarkWritePrimitives/date-16           	13750501	        98.65 ns/op	      54 B/op	       2 allocs/op
+BenchmarkWritePrimitives/datetime-16       	17091295	        92.25 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_int64-16 	16103139	        98.50 ns/op	     103 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_string-16         	 8920333	       184.4 ns/op	     236 B/op	       3 allocs/op
+BenchmarkWritePrimitives/nullable_datetime-16       	14684077	        94.31 ns/op	      86 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/int64_to_UInt64-16         	15378644	        92.86 ns/op	      80 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/uint32_to_Int64-16         	15383260	        97.24 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/float32_to_Float64-16      	15059900	        95.17 ns/op	      76 B/op	       2 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	21.197s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitives/uint64-16         	12346794	        96.79 ns/op	      89 B/op	       2 allocs/op
+BenchmarkWritePrimitives/int64-16          	15190329	        88.57 ns/op	      80 B/op	       2 allocs/op
+BenchmarkWritePrimitives/float64-16        	17403637	        88.65 ns/op	      84 B/op	       2 allocs/op
+BenchmarkWritePrimitives/bool-16           	29422598	        47.70 ns/op	      24 B/op	       2 allocs/op
+BenchmarkWritePrimitives/string-16         	 5931690	       278.8 ns/op	     308 B/op	       4 allocs/op
+BenchmarkWritePrimitives/date-16           	13128261	       101.1 ns/op	      54 B/op	       2 allocs/op
+BenchmarkWritePrimitives/datetime-16       	17084018	        91.21 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_int64-16 	17442778	        97.96 ns/op	     101 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_string-16         	 8631506	       187.9 ns/op	     241 B/op	       3 allocs/op
+BenchmarkWritePrimitives/nullable_datetime-16       	15657817	        95.33 ns/op	      84 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/int64_to_UInt64-16         	15419865	        99.44 ns/op	      89 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/uint32_to_Int64-16         	15048862	        93.39 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/float32_to_Float64-16      	16374781	        98.77 ns/op	      83 B/op	       2 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	21.409s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitives/uint64-16         	12815242	        91.96 ns/op	      88 B/op	       2 allocs/op
+BenchmarkWritePrimitives/int64-16          	17014113	        94.41 ns/op	      85 B/op	       2 allocs/op
+BenchmarkWritePrimitives/float64-16        	16284907	        93.02 ns/op	      87 B/op	       2 allocs/op
+BenchmarkWritePrimitives/bool-16           	31190024	        45.38 ns/op	      24 B/op	       2 allocs/op
+BenchmarkWritePrimitives/string-16         	 6056635	       269.4 ns/op	     303 B/op	       4 allocs/op
+BenchmarkWritePrimitives/date-16           	12876226	       100.6 ns/op	      54 B/op	       2 allocs/op
+BenchmarkWritePrimitives/datetime-16       	16891966	        91.24 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_int64-16 	16735954	        98.33 ns/op	     103 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_string-16         	 8591085	       189.5 ns/op	     242 B/op	       3 allocs/op
+BenchmarkWritePrimitives/nullable_datetime-16       	15386427	        94.54 ns/op	      84 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/int64_to_UInt64-16         	15002504	        93.80 ns/op	      81 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/uint32_to_Int64-16         	15129421	        92.25 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/float32_to_Float64-16      	14850033	        94.84 ns/op	      77 B/op	       2 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	21.099s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitives/uint64-16         	12571953	        95.92 ns/op	      88 B/op	       2 allocs/op
+BenchmarkWritePrimitives/int64-16          	16333675	        94.16 ns/op	      87 B/op	       2 allocs/op
+BenchmarkWritePrimitives/float64-16        	16169358	        92.77 ns/op	      87 B/op	       2 allocs/op
+BenchmarkWritePrimitives/bool-16           	30438427	        45.07 ns/op	      24 B/op	       2 allocs/op
+BenchmarkWritePrimitives/string-16         	 5885600	       271.6 ns/op	     310 B/op	       4 allocs/op
+BenchmarkWritePrimitives/date-16           	13725978	       100.0 ns/op	      54 B/op	       2 allocs/op
+BenchmarkWritePrimitives/datetime-16       	17102830	        92.23 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_int64-16 	15935431	        95.72 ns/op	     104 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_string-16         	 8663689	       191.6 ns/op	     240 B/op	       3 allocs/op
+BenchmarkWritePrimitives/nullable_datetime-16       	15120362	        94.73 ns/op	      85 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/int64_to_UInt64-16         	15134523	        94.53 ns/op	      80 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/uint32_to_Int64-16         	15081860	        94.55 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/float32_to_Float64-16      	15118510	        98.18 ns/op	      76 B/op	       2 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	21.126s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitives/uint64-16         	12643849	        96.12 ns/op	      88 B/op	       2 allocs/op
+BenchmarkWritePrimitives/int64-16          	15587053	        94.29 ns/op	      89 B/op	       2 allocs/op
+BenchmarkWritePrimitives/float64-16        	16408951	        93.17 ns/op	      86 B/op	       2 allocs/op
+BenchmarkWritePrimitives/bool-16           	30733060	        45.27 ns/op	      24 B/op	       2 allocs/op
+BenchmarkWritePrimitives/string-16         	 6001440	       272.4 ns/op	     305 B/op	       4 allocs/op
+BenchmarkWritePrimitives/date-16           	13804876	       100.3 ns/op	      54 B/op	       2 allocs/op
+BenchmarkWritePrimitives/datetime-16       	16730809	        91.32 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_int64-16 	16660957	        98.60 ns/op	     103 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_string-16         	 8506490	       188.7 ns/op	     243 B/op	       3 allocs/op
+BenchmarkWritePrimitives/nullable_datetime-16       	14652825	        96.29 ns/op	      86 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/int64_to_UInt64-16         	16594882	        97.07 ns/op	      86 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/uint32_to_Int64-16         	15093903	        94.75 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/float32_to_Float64-16      	14693541	        96.28 ns/op	      77 B/op	       2 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	21.266s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitives/uint64-16         	12151053	        92.67 ns/op	      80 B/op	       2 allocs/op
+BenchmarkWritePrimitives/int64-16          	15379561	        91.51 ns/op	      80 B/op	       2 allocs/op
+BenchmarkWritePrimitives/float64-16        	15791535	        92.96 ns/op	      88 B/op	       2 allocs/op
+BenchmarkWritePrimitives/bool-16           	26765766	        45.90 ns/op	      25 B/op	       2 allocs/op
+BenchmarkWritePrimitives/string-16         	 6033873	       277.5 ns/op	     304 B/op	       4 allocs/op
+BenchmarkWritePrimitives/date-16           	13518404	       100.4 ns/op	      54 B/op	       2 allocs/op
+BenchmarkWritePrimitives/datetime-16       	16708712	        91.57 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_int64-16 	18263636	        96.83 ns/op	      98 B/op	       2 allocs/op
+BenchmarkWritePrimitives/nullable_string-16         	 9544611	       182.3 ns/op	     228 B/op	       3 allocs/op
+BenchmarkWritePrimitives/nullable_datetime-16       	15286756	        93.53 ns/op	      84 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/int64_to_UInt64-16         	14058890	        99.18 ns/op	      83 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/uint32_to_Int64-16         	15267790	        95.34 ns/op	      76 B/op	       2 allocs/op
+BenchmarkWritePrimitives/type_conversion/float32_to_Float64-16      	15867315	        99.05 ns/op	      84 B/op	       2 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	21.142s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitivesFromPtr/uint64-16         	14141254	        85.75 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/int64-16          	18163618	        80.53 ns/op	      74 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/float64-16        	20902371	        81.46 ns/op	      78 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/bool-16           	44707514	        33.14 ns/op	      23 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/string-16         	 6693846	       238.7 ns/op	     299 B/op	       3 allocs/op
+BenchmarkWritePrimitivesFromPtr/date-16           	17151673	        75.01 ns/op	      30 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/datetime-16       	22997295	        66.41 ns/op	      50 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_int64-16 	20381649	        80.46 ns/op	      87 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_string-16         	10109811	       171.4 ns/op	     205 B/op	       2 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_datetime-16       	19740135	        68.11 ns/op	      57 B/op	       1 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	16.366s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitivesFromPtr/uint64-16         	14123524	        81.21 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/int64-16          	17523778	        83.66 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/float64-16        	18166008	        81.33 ns/op	      74 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/bool-16           	42586069	        32.65 ns/op	      23 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/string-16         	 6783644	       247.0 ns/op	     296 B/op	       3 allocs/op
+BenchmarkWritePrimitivesFromPtr/date-16           	16996525	        75.20 ns/op	      30 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/datetime-16       	22321858	        65.82 ns/op	      51 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_int64-16 	21026023	        78.18 ns/op	      86 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_string-16         	11252119	       165.7 ns/op	     211 B/op	       2 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_datetime-16       	21517213	        69.21 ns/op	      55 B/op	       1 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	16.268s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitivesFromPtr/uint64-16         	15179641	        85.26 ns/op	      72 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/int64-16          	17811320	        76.54 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/float64-16        	21094032	        81.96 ns/op	      77 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/bool-16           	42513691	        34.58 ns/op	      23 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/string-16         	 6667826	       247.2 ns/op	     300 B/op	       3 allocs/op
+BenchmarkWritePrimitivesFromPtr/date-16           	17570847	        76.63 ns/op	      32 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/datetime-16       	23284978	        66.36 ns/op	      50 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_int64-16 	20759041	        81.04 ns/op	      87 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_string-16         	10031698	       174.9 ns/op	     206 B/op	       2 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_datetime-16       	19076114	        65.09 ns/op	      53 B/op	       1 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	16.437s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitivesFromPtr/uint64-16         	14012616	        82.59 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/int64-16          	16569506	        85.34 ns/op	      78 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/float64-16        	20948490	        77.48 ns/op	      77 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/bool-16           	43478499	        34.27 ns/op	      23 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/string-16         	 6628928	       249.3 ns/op	     302 B/op	       3 allocs/op
+BenchmarkWritePrimitivesFromPtr/date-16           	17490992	        76.87 ns/op	      32 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/datetime-16       	24790244	        67.87 ns/op	      53 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_int64-16 	20630422	        79.81 ns/op	      86 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_string-16         	11329160	       162.8 ns/op	     210 B/op	       2 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_datetime-16       	19865391	        69.82 ns/op	      56 B/op	       1 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	16.589s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitivesFromPtr/uint64-16         	13473108	        82.24 ns/op	      77 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/int64-16          	17782797	        81.76 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/float64-16        	18624997	        79.41 ns/op	      73 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/bool-16           	42723571	        33.65 ns/op	      23 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/string-16         	 6662944	       251.2 ns/op	     300 B/op	       3 allocs/op
+BenchmarkWritePrimitivesFromPtr/date-16           	17459124	        76.21 ns/op	      32 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/datetime-16       	21797749	        67.04 ns/op	      51 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_int64-16 	24471112	        82.61 ns/op	      89 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_string-16         	10003917	       164.4 ns/op	     206 B/op	       2 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_datetime-16       	19956115	        66.69 ns/op	      56 B/op	       1 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	16.321s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitivesFromPtr/uint64-16         	13773307	        86.03 ns/op	      76 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/int64-16          	20247032	        82.02 ns/op	      79 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/float64-16        	18450279	        78.95 ns/op	      73 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/bool-16           	43709392	        33.20 ns/op	      23 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/string-16         	 6607891	       234.2 ns/op	     282 B/op	       3 allocs/op
+BenchmarkWritePrimitivesFromPtr/date-16           	17170140	        75.93 ns/op	      30 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/datetime-16       	21305830	        66.77 ns/op	      52 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_int64-16 	21370776	        80.64 ns/op	      86 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_string-16         	10068746	       170.9 ns/op	     205 B/op	       2 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_datetime-16       	20043711	        68.35 ns/op	      56 B/op	       1 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	16.206s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitivesFromPtr/uint64-16         	15441142	        82.96 ns/op	      81 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/int64-16          	17612524	        89.25 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/float64-16        	21197041	        77.89 ns/op	      77 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/bool-16           	42848791	        33.59 ns/op	      23 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/string-16         	 6557397	       242.4 ns/op	     284 B/op	       3 allocs/op
+BenchmarkWritePrimitivesFromPtr/date-16           	17603541	        77.20 ns/op	      32 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/datetime-16       	25538434	        68.32 ns/op	      53 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_int64-16 	20675341	        80.05 ns/op	      87 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_string-16         	 8796938	       174.7 ns/op	     214 B/op	       2 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_datetime-16       	20218900	        69.89 ns/op	      56 B/op	       1 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	16.599s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitivesFromPtr/uint64-16         	13435138	        86.80 ns/op	      77 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/int64-16          	17807502	        83.13 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/float64-16        	18863169	        82.51 ns/op	      72 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/bool-16           	41891042	        33.28 ns/op	      24 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/string-16         	 6597308	       237.0 ns/op	     283 B/op	       3 allocs/op
+BenchmarkWritePrimitivesFromPtr/date-16           	17468889	        76.48 ns/op	      32 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/datetime-16       	23317878	        66.76 ns/op	      50 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_int64-16 	20979991	        80.53 ns/op	      86 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_string-16         	11455582	       168.9 ns/op	     209 B/op	       2 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_datetime-16       	20435805	        68.61 ns/op	      56 B/op	       1 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	16.431s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitivesFromPtr/uint64-16         	14022478	        83.39 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/int64-16          	17500226	        81.86 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/float64-16        	18891943	        81.83 ns/op	      72 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/bool-16           	41643902	        34.32 ns/op	      24 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/string-16         	 6587988	       240.6 ns/op	     283 B/op	       3 allocs/op
+BenchmarkWritePrimitivesFromPtr/date-16           	17334765	        77.50 ns/op	      29 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/datetime-16       	23133668	        66.90 ns/op	      50 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_int64-16 	20628511	        81.25 ns/op	      86 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_string-16         	 9962892	       169.4 ns/op	     206 B/op	       2 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_datetime-16       	20126550	        70.14 ns/op	      56 B/op	       1 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	16.209s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWritePrimitivesFromPtr/uint64-16         	14127080	        83.76 ns/op	      75 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/int64-16          	18033468	        80.56 ns/op	      74 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/float64-16        	16954964	        84.01 ns/op	      77 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/bool-16           	42710302	        33.74 ns/op	      23 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/string-16         	 6646347	       251.8 ns/op	     301 B/op	       3 allocs/op
+BenchmarkWritePrimitivesFromPtr/date-16           	15771300	        75.46 ns/op	      30 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/datetime-16       	24173754	        66.35 ns/op	      49 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_int64-16 	20770758	        82.65 ns/op	      87 B/op	       1 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_string-16         	 9617838	       175.0 ns/op	     203 B/op	       2 allocs/op
+BenchmarkWritePrimitivesFromPtr/nullable_datetime-16       	20090206	        68.94 ns/op	      56 B/op	       1 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	16.151s
