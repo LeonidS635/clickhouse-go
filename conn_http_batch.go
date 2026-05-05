@@ -9,9 +9,9 @@ import (
 	"slices"
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/column"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/fields"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
 )
 
 func fetchColumnNamesAndTypesForInsert(h *httpConnect, release nativeTransportRelease, ctx context.Context, tableName string, requestedColumnNames []string) ([]ColumnNameAndType, error) {

@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/ClickHouse/clickhouse-go/v2"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/fields"
 )
 
 func benchmarkRead(conn clickhouse.Conn) error {

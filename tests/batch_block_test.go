@@ -8,7 +8,7 @@ import (
 	"golang.org/x/net/context"
 
 	"github.com/ClickHouse/clickhouse-go/v2"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/column"
 )
 
 // TestBatchAppendRows tests experimental batch rows blocks append feature.

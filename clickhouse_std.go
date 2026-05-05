@@ -15,7 +15,7 @@ import (
 	"syscall"
 
 	chdriver "github.com/ClickHouse/clickhouse-go/v2/lib/driver"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/column"
 )
 
 var globalConnID int64

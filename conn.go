@@ -16,8 +16,8 @@ import (
 
 	"github.com/ClickHouse/ch-go/compress"
 	chproto "github.com/ClickHouse/ch-go/proto"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/column"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
 )
 
 func dial(ctx context.Context, addr string, num int, opt *Options) (*connect, error) {

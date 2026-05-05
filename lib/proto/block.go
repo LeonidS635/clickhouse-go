@@ -6,8 +6,8 @@ import (
 	"sort"
 
 	"github.com/ClickHouse/ch-go/proto"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/column"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/fields"
 )
 
 type Block struct {

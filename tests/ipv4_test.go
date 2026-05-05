@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/ClickHouse/clickhouse-go/v2"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/column"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -211,10 +211,11 @@ func getTestIPv4() []net.IP {
 }
 
 func TestIPv4_AppendRow_InvalidIP(t *testing.T) {
-	col := column.IPv4{}
+	col, err := column.Type("IPv4").Column("test-column", nil)
+	require.NoError(t, err)
 
 	// appending string
-	err := col.AppendRow(invalidIPv4Str)
+	err = col.AppendRow(invalidIPv4Str)
 
 	require.EqualError(t, err, (&column.ColumnConverterError{
 		Op:   "Append",
@@ -230,8 +231,9 @@ func TestIPv4_Append_InvalidIP(t *testing.T) {
 	}
 
 	// appending strings
-	col := column.IPv4{}
-	err := col.AppendRow(getTestIPv4()[1].String()) // add 1 valid IP
+	col, err := column.Type("IPv4").Column("test-column", nil)
+	require.NoError(t, err)
+	err = col.AppendRow(getTestIPv4()[1].String()) // add 1 valid IP
 
 	require.NoError(t, err)
 
@@ -250,10 +252,11 @@ func TestIPv4_AppendRow(t *testing.T) {
 	ipAddr, _ := netip.AddrFromSlice(ip)
 	strIp := ip.String()
 	uint32Ip := binary.BigEndian.Uint32(ip.To4()[:])
-	col := column.IPv4{}
+	col, err := column.Type("IPv4").Column("test-column", nil)
+	require.NoError(t, err)
 
 	// appending string
-	err := col.AppendRow(strIp)
+	err = col.AppendRow(strIp)
 	require.NoError(t, err)
 	require.Equal(t, 1, col.Rows(), "AppendRow didn't add IP")
 	if !col.Row(0, false).(net.IP).Equal(ip) {
@@ -335,8 +338,9 @@ func TestIPv4_Append(t *testing.T) {
 	}
 
 	// appending strings
-	col := column.IPv4{}
-	_, err := col.Append(strIps)
+	col, err := column.Type("IPv4").Column("test-column", nil)
+	require.NoError(t, err)
+	_, err = col.Append(strIps)
 
 	require.NoError(t, err)
 	require.Equalf(t, col.Rows(), len(strIps), "AppendRow didn't add IP", "Added %d rows instead of %d", col.Rows(), len(strIps))
@@ -353,7 +357,8 @@ func TestIPv4_Append(t *testing.T) {
 		strPtrIps = append(strPtrIps, &str)
 	}
 
-	col = column.IPv4{}
+	col, err = column.Type("IPv4").Column("test-column", nil)
+	require.NoError(t, err)
 	_, err = col.Append(strPtrIps)
 
 	require.NoError(t, err)
@@ -365,7 +370,8 @@ func TestIPv4_Append(t *testing.T) {
 	}
 
 	// appending uint32s
-	col = column.IPv4{}
+	col, err = column.Type("IPv4").Column("test-column", nil)
+	require.NoError(t, err)
 	_, err = col.Append(uint32Ips)
 
 	require.NoError(t, err)
@@ -378,7 +384,8 @@ func TestIPv4_Append(t *testing.T) {
 
 	// appending uint32 pointers
 
-	col = column.IPv4{}
+	col, err = column.Type("IPv4").Column("test-column", nil)
+	require.NoError(t, err)
 	_, err = col.Append(uint32PtrIps)
 
 	require.NoError(t, err)
@@ -393,8 +400,9 @@ func TestIPv4_Append(t *testing.T) {
 func TestIPv4_ScanRow(t *testing.T) {
 	ips := getTestIPv4()
 
-	col := column.IPv4{}
-	_, err := col.Append(ips)
+	col, err := column.Type("IPv4").Column("test-column", nil)
+	require.NoError(t, err)
+	_, err = col.Append(ips)
 	if err != nil {
 		t.Fatal(err)
 	}

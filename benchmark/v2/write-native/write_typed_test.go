@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/fields"
 )
 
 func BenchmarkWriteTyped(b *testing.B) {

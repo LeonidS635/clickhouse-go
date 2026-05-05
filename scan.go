@@ -7,7 +7,7 @@ import (
 	"reflect"
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/fields"
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
 )
@@ -100,4 +100,14 @@ func typedScan(block *proto.Block, row int, dest ...fields.ScanField) error {
 		}
 	}
 	return nil
+
+	// for i := range dest {
+	// 	if err := hybridcolumn.SelectSetterAndScan(dest[i].Ptr, dest[i].TypeID, columns[i], row-1); err != nil {
+	// 		return &OpError{
+	// 			Err:        err,
+	// 			ColumnName: block.ColumnsNames()[i],
+	// 		}
+	// 	}
+	// }
+	// return nil
 }

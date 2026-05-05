@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/column"
 	"github.com/stretchr/testify/require"
 
 	"github.com/ClickHouse/clickhouse-go/v2"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
 	"github.com/google/uuid"
 
 	"github.com/stretchr/testify/assert"
@@ -264,11 +264,11 @@ func TestUuid_ScanRow(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	col := column.UUID{}
+	col, err := column.Type("UUID").Column("", nil)
+	require.NoError(t, err)
+
 	_, err = col.Append(uuids)
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 
 	// scanning uuid.UUID
 	for i := range uuids {

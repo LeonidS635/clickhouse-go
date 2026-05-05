@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/column"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
 )
 
 func NewTable(name string, columns ...func(t *Table) error) (*Table, error) {

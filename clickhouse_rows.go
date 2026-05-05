@@ -4,8 +4,8 @@ import (
 	"database/sql"
 	"io"
 
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/fields"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
 )
 
 type rows struct {

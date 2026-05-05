@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column/orderedmap"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/column/orderedmap"
 )
 
 func MapInsertRead() error {

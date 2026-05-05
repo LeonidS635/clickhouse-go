@@ -5,9 +5,9 @@ import (
 	"reflect"
 	"time"
 
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/column"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/fields"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/proto"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/column"
-	"github.com/ClickHouse/clickhouse-go/v2/lib/typed-field-column/fields"
 )
 
 type ServerVersion = proto.ServerHandshake
