@@ -1,0 +1,80 @@
+goos: linux
+goarch: amd64
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14224396	        80.95 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-without-array-16         	 7296320	       164.2 ns/op	     181 B/op	       5 allocs/op
+BenchmarkRead/random-16                       	 4482433	       259.8 ns/op	     243 B/op	       7 allocs/op
+PASS
+ok  	command-line-arguments	4.092s
+goos: linux
+goarch: amd64
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13792622	        77.91 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-without-array-16         	 6836856	       160.6 ns/op	     181 B/op	       5 allocs/op
+BenchmarkRead/random-16                       	 4522578	       270.1 ns/op	     243 B/op	       7 allocs/op
+PASS
+ok  	command-line-arguments	3.982s
+goos: linux
+goarch: amd64
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	12579740	        79.83 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-without-array-16         	 6985324	       169.3 ns/op	     181 B/op	       5 allocs/op
+BenchmarkRead/random-16                       	 4333911	       275.8 ns/op	     243 B/op	       7 allocs/op
+PASS
+ok  	command-line-arguments	3.994s
+goos: linux
+goarch: amd64
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13800867	        81.58 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-without-array-16         	 6508465	       168.2 ns/op	     181 B/op	       5 allocs/op
+BenchmarkRead/random-16                       	 4330431	       268.1 ns/op	     243 B/op	       7 allocs/op
+PASS
+ok  	command-line-arguments	3.991s
+goos: linux
+goarch: amd64
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14009619	        79.53 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-without-array-16         	 7334059	       164.4 ns/op	     181 B/op	       5 allocs/op
+BenchmarkRead/random-16                       	 4478665	       261.1 ns/op	     243 B/op	       7 allocs/op
+PASS
+ok  	command-line-arguments	4.070s
+goos: linux
+goarch: amd64
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13480879	        78.83 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-without-array-16         	 6995311	       164.8 ns/op	     181 B/op	       5 allocs/op
+BenchmarkRead/random-16                       	 4557254	       273.1 ns/op	     243 B/op	       7 allocs/op
+PASS
+ok  	command-line-arguments	4.047s
+goos: linux
+goarch: amd64
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	12929214	        79.71 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-without-array-16         	 6775359	       162.8 ns/op	     181 B/op	       5 allocs/op
+BenchmarkRead/random-16                       	 4570876	       260.5 ns/op	     243 B/op	       7 allocs/op
+PASS
+ok  	command-line-arguments	3.916s
+goos: linux
+goarch: amd64
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	12706566	        80.03 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-without-array-16         	 7090734	       167.8 ns/op	     181 B/op	       5 allocs/op
+BenchmarkRead/random-16                       	 4450620	       271.0 ns/op	     243 B/op	       7 allocs/op
+PASS
+ok  	command-line-arguments	4.009s
+goos: linux
+goarch: amd64
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	12926251	        80.73 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-without-array-16         	 6613417	       171.4 ns/op	     181 B/op	       5 allocs/op
+BenchmarkRead/random-16                       	 4375918	       264.2 ns/op	     243 B/op	       7 allocs/op
+PASS
+ok  	command-line-arguments	3.943s
+goos: linux
+goarch: amd64
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	12797482	        79.94 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-without-array-16         	 7143259	       164.7 ns/op	     181 B/op	       5 allocs/op
+BenchmarkRead/random-16                       	 4776580	       265.6 ns/op	     242 B/op	       7 allocs/op
+PASS
+ok  	command-line-arguments	4.041s

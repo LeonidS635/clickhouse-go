@@ -214,7 +214,7 @@ func main() {
 	// if err := benchmarkTyped(conn); err != nil {
 	// 	log.Fatal(err)
 	// }
-	// fmt.Printf("BenchmarkWriteTyped-16 1 %f s/op\n", time.Since(start).Seconds())
+	// fmt.Printf("BenchmarkWrite-16 1 %f s/op\n", time.Since(start).Seconds())
 
 	// start := time.Now()
 	// if err := benchmarkTyped(conn); err != nil {
