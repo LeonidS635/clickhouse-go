@@ -9,25 +9,34 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 )
 
-type IPv4 = Column[net.IP, proto.IPv4]
-
-func initIPv4Column(name string, t Type) (*IPv4, error) {
-	typedCol := getIPv4TypedColumn()
-	return &IPv4{name: name, type_: t, typedColumn: typedCol}, nil
-}
+type IPv4 = TypedColumn[net.IP, proto.IPv4]
 
 // IPv4
-func getIPv4TypedColumn() typedColumn[net.IP, proto.IPv4] {
-	return typedColumn[net.IP, proto.IPv4]{
-		col: &proto.ColIPv4{},
-		hooks: []hooks.Hook[proto.IPv4]{
-			hooks.DefaultHook(ipV4NetIPRowFn, ipV4NetIPAppendFn),
-			hooks.DefaultHook(ipV4StringRowFn, ipV4StringAppendFn),
-			hooks.DefaultHook(ipV4NetipAddrRowFn, ipV4NetipAddrAppendFn),
-			hooks.DefaultHook(ipV4Uint32RowFn, ipV4Uint32AppendFn),
+func initIPv4Column(name string, t Type) (*IPv4, error) {
+	return &IPv4{
+		name:   name,
+		chType: t,
+		col:    &proto.ColIPv4{},
+		scanHooks: []hooks.ScanHook[proto.IPv4]{
+			hooks.DefaultScanHook[net.IP](ipV4NetIPRowFn),
+			hooks.DefaultScanHook[string](ipV4StringRowFn),
+			hooks.DefaultScanHook[netip.Addr](ipV4NetipAddrRowFn),
+			hooks.DefaultScanHook[uint32](ipV4Uint32RowFn),
+			hooks.SQLScanHook[net.IP, proto.IPv4](ipV4NetIPRowFn),
 		},
-		rowFn: ipV4NetIPRowFn,
-	}
+		appendHooks: []hooks.AppendHook[proto.IPv4]{
+			hooks.DefaultAppendHook[net.IP](ipV4NetIPAppendFn),
+			hooks.DefaultAppendHook[string](ipV4StringAppendFn),
+			hooks.DefaultAppendHook[netip.Addr](ipV4NetipAddrAppendFn),
+			hooks.DefaultAppendHook[uint32](ipV4Uint32AppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[proto.IPv4]{
+			hooks.DefaultAppendRowHook[net.IP](ipV4NetIPAppendRowFn),
+			hooks.DefaultAppendRowHook[string](ipV4StringAppendRowFn),
+			hooks.DefaultAppendRowHook[netip.Addr](ipV4NetipAddrAppendRowFn),
+			hooks.DefaultAppendRowHook[uint32](ipV4Uint32AppendRowFn),
+		},
+	}, nil
 }
 
 // ==== IPv4 row fn ===================
@@ -88,7 +97,11 @@ func ipV4NetIPAppendFn(col proto.ColumnOf[proto.IPv4], values ...net.IP) error {
 		ips[i] = netIPToNetIPAddrV4(values[i])
 	}
 	appendV4IPs(col, ips)
+	return nil
+}
 
+func ipV4NetIPAppendRowFn(col proto.ColumnOf[proto.IPv4], value net.IP) error {
+	col.Append(proto.ToIPv4(netIPToNetIPAddrV4(value)))
 	return nil
 }
 
@@ -102,7 +115,15 @@ func ipV4StringAppendFn(col proto.ColumnOf[proto.IPv4], values ...string) error 
 		ips[i] = ip
 	}
 	appendV4IPs(col, ips)
+	return nil
+}
 
+func ipV4StringAppendRowFn(col proto.ColumnOf[proto.IPv4], value string) error {
+	ip, err := strToIPV4(value)
+	if err != nil {
+		return err
+	}
+	col.Append(proto.ToIPv4(ip))
 	return nil
 }
 
@@ -111,9 +132,19 @@ func ipV4NetipAddrAppendFn(col proto.ColumnOf[proto.IPv4], values ...netip.Addr)
 	return nil
 }
 
+func ipV4NetipAddrAppendRowFn(col proto.ColumnOf[proto.IPv4], value netip.Addr) error {
+	col.Append(proto.ToIPv4(value))
+	return nil
+}
+
 func ipV4Uint32AppendFn(col proto.ColumnOf[proto.IPv4], values ...uint32) error {
 	for _, v := range values {
 		col.Append(proto.IPv4(v))
 	}
+	return nil
+}
+
+func ipV4Uint32AppendRowFn(col proto.ColumnOf[proto.IPv4], value uint32) error {
+	col.Append(proto.IPv4(value))
 	return nil
 }

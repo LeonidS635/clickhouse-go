@@ -7,22 +7,24 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 )
 
-type Nothing = Column[any, proto.Nothing]
-
-func initNothingColumn(name string, t Type) (*Nothing, error) {
-	typedCol := getNothingTypeColumn()
-	return &Nothing{name: name, type_: t, typedColumn: typedCol}, nil
-}
+type Nothing = TypedColumn[any, proto.Nothing]
 
 // Nothing
-func getNothingTypeColumn() typedColumn[any, proto.Nothing] {
-	return typedColumn[any, proto.Nothing]{
-		col: new(proto.ColNothing),
-		hooks: []hooks.Hook[proto.Nothing]{
-			hooks.DefaultHook(nothingRowsFn, nothingAppendFn),
+func initNothingColumn(name string, t Type) (*Nothing, error) {
+	return &Nothing{
+		name:   name,
+		chType: t,
+		col:    new(proto.ColNothing),
+		scanHooks: []hooks.ScanHook[proto.Nothing]{
+			hooks.DefaultScanHook[any](nothingRowsFn),
 		},
-		rowFn: nothingRowsFn,
-	}
+		appendHooks: []hooks.AppendHook[proto.Nothing]{
+			hooks.DefaultAppendHook[any](nothingAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[proto.Nothing]{
+			hooks.DefaultAppendRowHook[any](nothingAppendRowFn),
+		},
+	}, nil
 }
 
 // ==== Nothing row fn ================
@@ -34,6 +36,13 @@ func nothingRowsFn(col proto.ColumnOf[proto.Nothing], row int) any {
 // ==== Nothing append fn =============
 
 func nothingAppendFn(col proto.ColumnOf[proto.Nothing], values ...any) error {
+	return &Error{
+		ColumnType: "Nothing",
+		Err:        errors.New("data type values can't be stored in tables"),
+	}
+}
+
+func nothingAppendRowFn(col proto.ColumnOf[proto.Nothing], value any) error {
 	return &Error{
 		ColumnType: "Nothing",
 		Err:        errors.New("data type values can't be stored in tables"),

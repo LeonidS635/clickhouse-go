@@ -7,22 +7,23 @@ import (
 	"github.com/paulmach/orb"
 )
 
-type Point = Column[orb.Point, proto.Point]
+type Point = TypedColumn[orb.Point, proto.Point]
 
 func initPointColumn(name string, t Type) (*Point, error) {
-	typedCol := getPointTypeColumn()
-	return &Point{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-// Point
-func getPointTypeColumn() typedColumn[orb.Point, proto.Point] {
-	return typedColumn[orb.Point, proto.Point]{
-		col: &proto.ColPoint{},
-		hooks: []hooks.Hook[proto.Point]{
-			hooks.DefaultHook(pointRowFn, pointAppendFn),
+	return &Point{
+		name:   name,
+		chType: t,
+		col:    &proto.ColPoint{},
+		scanHooks: []hooks.ScanHook[proto.Point]{
+			hooks.DefaultScanHook[orb.Point](pointRowFn),
 		},
-		rowFn: pointRowFn,
-	}
+		appendHooks: []hooks.AppendHook[proto.Point]{
+			hooks.DefaultAppendHook[orb.Point](pointAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[proto.Point]{
+			hooks.DefaultAppendRowHook[orb.Point](pointAppendRowFn),
+		},
+	}, nil
 }
 
 // ==== Point row fn ==================
@@ -35,8 +36,15 @@ func pointRowFn(col proto.ColumnOf[proto.Point], row int) orb.Point {
 // ==== Point append fn ===============
 
 func pointAppendFn(col proto.ColumnOf[proto.Point], values ...orb.Point) error {
-	for _, v := range values {
-		col.Append(proto.Point{X: v.Lon(), Y: v.Lat()})
+	points := make([]proto.Point, len(values))
+	for i, v := range values {
+		points[i] = proto.Point{X: v.Lon(), Y: v.Lat()}
 	}
+	col.AppendArr(points)
+	return nil
+}
+
+func pointAppendRowFn(col proto.ColumnOf[proto.Point], value orb.Point) error {
+	col.Append(proto.Point{X: value.Lon(), Y: value.Lat()})
 	return nil
 }

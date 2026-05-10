@@ -17,73 +17,85 @@ type (
 )
 
 func initInt128Column(name string, t Type) (*Int128, error) {
-	typedCol := getInt128TypedColumn()
-	return &bigIntColumnWrapper[proto.Int128]{Column: Column[big.Int, proto.Int128]{name: name, type_: t, typedColumn: typedCol}}, nil
+	return &bigIntColumnWrapper[proto.Int128]{
+		TypedColumn: TypedColumn[big.Int, proto.Int128]{
+			name:   name,
+			chType: t,
+			col:    &proto.ColInt128{},
+			scanHooks: []hooks.ScanHook[proto.Int128]{
+				hooks.DefaultScanHook[big.Int](bigIntProtoInt128RowFn),
+			},
+			appendHooks: []hooks.AppendHook[proto.Int128]{
+				hooks.DefaultAppendHook[big.Int](bigIntProtoInt128AppendFn),
+			},
+			appendRowHooks: []hooks.AppendRowHook[proto.Int128]{
+				hooks.DefaultAppendRowHook[big.Int](bigIntProtoInt128AppendRowFn),
+			},
+		},
+	}, nil
 }
 
 func initInt256Column(name string, t Type) (*Int256, error) {
-	typedCol := getInt256TypedColumn()
-	return &bigIntColumnWrapper[proto.Int256]{Column: Column[big.Int, proto.Int256]{name: name, type_: t, typedColumn: typedCol}}, nil
+	return &bigIntColumnWrapper[proto.Int256]{
+		TypedColumn: TypedColumn[big.Int, proto.Int256]{
+			name:   name,
+			chType: t,
+			col:    &proto.ColInt256{},
+			scanHooks: []hooks.ScanHook[proto.Int256]{
+				hooks.DefaultScanHook[big.Int](bigIntProtoInt256RowFn),
+			},
+			appendHooks: []hooks.AppendHook[proto.Int256]{
+				hooks.DefaultAppendHook[big.Int](bigIntProtoInt256AppendFn),
+			},
+			appendRowHooks: []hooks.AppendRowHook[proto.Int256]{
+				hooks.DefaultAppendRowHook[big.Int](bigIntProtoInt256AppendRowFn),
+			},
+		},
+	}, nil
 }
 
 func initUInt128Column(name string, t Type) (*UInt128, error) {
-	typedCol := getUInt128TypedColumn()
-	return &bigIntColumnWrapper[proto.UInt128]{Column: Column[big.Int, proto.UInt128]{name: name, type_: t, typedColumn: typedCol}}, nil
+	return &bigIntColumnWrapper[proto.UInt128]{
+		TypedColumn: TypedColumn[big.Int, proto.UInt128]{
+			name:   name,
+			chType: t,
+			col:    &proto.ColUInt128{},
+			scanHooks: []hooks.ScanHook[proto.UInt128]{
+				hooks.DefaultScanHook[big.Int](bigIntProtoUInt128RowFn),
+			},
+			appendHooks: []hooks.AppendHook[proto.UInt128]{
+				hooks.DefaultAppendHook[big.Int](bigIntProtoUInt128AppendFn),
+			},
+			appendRowHooks: []hooks.AppendRowHook[proto.UInt128]{
+				hooks.DefaultAppendRowHook[big.Int](bigIntProtoUInt128AppendRowFn),
+			},
+		},
+	}, nil
 }
 
 func initUInt256Column(name string, t Type) (*UInt256, error) {
-	typedCol := getUInt256TypedColumn()
-	return &bigIntColumnWrapper[proto.UInt256]{Column: Column[big.Int, proto.UInt256]{name: name, type_: t, typedColumn: typedCol}}, nil
-}
-
-// Int128
-func getInt128TypedColumn() typedColumn[big.Int, proto.Int128] {
-	return typedColumn[big.Int, proto.Int128]{
-		col: &proto.ColInt128{},
-		hooks: []hooks.Hook[proto.Int128]{
-			hooks.DefaultHook(bigIntProtoInt128RowFn, bigIntProtoInt128AppendFn),
+	return &bigIntColumnWrapper[proto.UInt256]{
+		TypedColumn: TypedColumn[big.Int, proto.UInt256]{
+			name:   name,
+			chType: t,
+			col:    &proto.ColUInt256{},
+			scanHooks: []hooks.ScanHook[proto.UInt256]{
+				hooks.DefaultScanHook[big.Int](bigIntProtoUInt256RowFn),
+			},
+			appendHooks: []hooks.AppendHook[proto.UInt256]{
+				hooks.DefaultAppendHook[big.Int](bigIntProtoUInt256AppendFn),
+			},
+			appendRowHooks: []hooks.AppendRowHook[proto.UInt256]{
+				hooks.DefaultAppendRowHook[big.Int](bigIntProtoUInt256AppendRowFn),
+			},
 		},
-		rowFn: bigIntProtoInt128RowFn,
-	}
-}
-
-// Int256
-func getInt256TypedColumn() typedColumn[big.Int, proto.Int256] {
-	return typedColumn[big.Int, proto.Int256]{
-		col: &proto.ColInt256{},
-		hooks: []hooks.Hook[proto.Int256]{
-			hooks.DefaultHook(bigIntProtoInt256RowFn, bigIntProtoInt256AppendFn),
-		},
-		rowFn: bigIntProtoInt256RowFn,
-	}
-}
-
-// UInt128
-func getUInt128TypedColumn() typedColumn[big.Int, proto.UInt128] {
-	return typedColumn[big.Int, proto.UInt128]{
-		col: &proto.ColUInt128{},
-		hooks: []hooks.Hook[proto.UInt128]{
-			hooks.DefaultHook(bigIntProtoUInt128RowFn, bigIntProtoUInt128AppendFn),
-		},
-		rowFn: bigIntProtoUInt128RowFn,
-	}
-}
-
-// UInt256
-func getUInt256TypedColumn() typedColumn[big.Int, proto.UInt256] {
-	return typedColumn[big.Int, proto.UInt256]{
-		col: &proto.ColUInt256{},
-		hooks: []hooks.Hook[proto.UInt256]{
-			hooks.DefaultHook(bigIntProtoUInt256RowFn, bigIntProtoUInt256AppendFn),
-		},
-		rowFn: bigIntProtoUInt256RowFn,
-	}
+	}, nil
 }
 
 // ==== BigInt column wrapper =========
 
 type bigIntColumnWrapper[T proto.Int128 | proto.UInt128 | proto.Int256 | proto.UInt256] struct {
-	Column[big.Int, T]
+	TypedColumn[big.Int, T]
 }
 
 // We need a custom ScanType method because for BigInt columns it should return reflect.TypeFor[*big.Int])(),
@@ -183,6 +195,16 @@ func bigIntProtoInt128AppendFn(col proto.ColumnOf[proto.Int128], values ...big.I
 	return nil
 }
 
+func bigIntProtoInt128AppendRowFn(col proto.ColumnOf[proto.Int128], value big.Int) error {
+	dest := make([]byte, 16)
+	bigIntToRaw(dest, new(big.Int).Set(&value))
+	col.Append(proto.Int128{
+		Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
+		High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
+	})
+	return nil
+}
+
 func bigIntProtoUInt128AppendFn(col proto.ColumnOf[proto.UInt128], values ...big.Int) error {
 	dest := make([]byte, 16)
 	for i := range values {
@@ -192,6 +214,16 @@ func bigIntProtoUInt128AppendFn(col proto.ColumnOf[proto.UInt128], values ...big
 			High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
 		})
 	}
+	return nil
+}
+
+func bigIntProtoUInt128AppendRowFn(col proto.ColumnOf[proto.UInt128], value big.Int) error {
+	dest := make([]byte, 16)
+	bigIntToRaw(dest, new(big.Int).Set(&value))
+	col.Append(proto.UInt128{
+		Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
+		High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
+	})
 	return nil
 }
 
@@ -213,6 +245,22 @@ func bigIntProtoInt256AppendFn(col proto.ColumnOf[proto.Int256], values ...big.I
 	return nil
 }
 
+func bigIntProtoInt256AppendRowFn(col proto.ColumnOf[proto.Int256], value big.Int) error {
+	dest := make([]byte, 32)
+	bigIntToRaw(dest, new(big.Int).Set(&value))
+	col.Append(proto.Int256{
+		Low: proto.UInt128{
+			Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
+			High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
+		},
+		High: proto.UInt128{
+			Low:  binary.LittleEndian.Uint64(dest[128/8 : 192/8]),
+			High: binary.LittleEndian.Uint64(dest[192/8 : 256/8]),
+		},
+	})
+	return nil
+}
+
 func bigIntProtoUInt256AppendFn(col proto.ColumnOf[proto.UInt256], values ...big.Int) error {
 	dest := make([]byte, 32)
 	for i := range values {
@@ -228,5 +276,21 @@ func bigIntProtoUInt256AppendFn(col proto.ColumnOf[proto.UInt256], values ...big
 			},
 		})
 	}
+	return nil
+}
+
+func bigIntProtoUInt256AppendRowFn(col proto.ColumnOf[proto.UInt256], value big.Int) error {
+	dest := make([]byte, 32)
+	bigIntToRaw(dest, new(big.Int).Set(&value))
+	col.Append(proto.UInt256{
+		Low: proto.UInt128{
+			Low:  binary.LittleEndian.Uint64(dest[0 : 64/8]),
+			High: binary.LittleEndian.Uint64(dest[64/8 : 128/8]),
+		},
+		High: proto.UInt128{
+			Low:  binary.LittleEndian.Uint64(dest[128/8 : 192/8]),
+			High: binary.LittleEndian.Uint64(dest[192/8 : 256/8]),
+		},
+	})
 	return nil
 }

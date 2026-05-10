@@ -15,60 +15,70 @@ const (
 )
 
 type (
-	Date   = Column[time.Time, time.Time]
-	Date32 = Column[time.Time, time.Time]
+	Date   = TypedColumn[time.Time, time.Time]
+	Date32 = TypedColumn[time.Time, time.Time]
 )
 
-func initDateColumn(name string, t Type, location *time.Location) (*Date, error) {
-	typeCol := getDateTypedColumn(location)
-	return &Date{name: name, type_: t, typedColumn: typeCol}, nil
-}
-
-func initDate32Column(name string, t Type, location *time.Location) (*Date32, error) {
-	typeCol := getDate32TypedColumn(location)
-	return &Date32{name: name, type_: t, typedColumn: typeCol}, nil
-}
-
 // Date
-func getDateTypedColumn(location *time.Location) typedColumn[time.Time, time.Time] {
-	return typedColumn[time.Time, time.Time]{
-		col: &proto.ColDate{},
-		hooks: []hooks.Hook[time.Time]{
-			hooks.DefaultHook(timeTimeRowFn(location), hooks.DefaultAppendFn),
-			hooks.DefaultHook(timeStringRowFn(location), timeStringAppendFn(location)),
-			hooks.SQLNullHook[time.Time, sql.NullTime](timeTimeRowFn(location), hooks.DefaultAppendFn),
-			hooks.Hook[time.Time]{
-				AppendRowHook: func(col proto.ColumnOf[time.Time], value any) (bool, error) {
-					if v, ok := value.(fmt.Stringer); ok {
-						return true, timeStringAppendFn(location)(col, v.String())
-					}
-					return false, nil
-				},
+func initDateColumn(name string, t Type, location *time.Location) (*Date, error) {
+	return &Date{
+		name:   name,
+		chType: t,
+		col:    &proto.ColDate{},
+		scanHooks: []hooks.ScanHook[time.Time]{
+			hooks.DefaultScanHook[time.Time](timeTimeRowFn(location)),
+			hooks.DefaultScanHook[string](timeStringRowFn(location)),
+			hooks.SQLNullScanHook[time.Time, sql.NullTime](timeTimeRowFn(location)),
+			hooks.SQLScanHook[time.Time, time.Time](timeTimeRowFn(location)),
+		},
+		appendHooks: []hooks.AppendHook[time.Time]{
+			hooks.DefaultAppendHook[time.Time](hooks.DefaultAppendFn),
+			hooks.DefaultAppendHook[string](timeStringAppendFn(location)),
+			hooks.SQLNullAppendHook[time.Time, sql.NullTime](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[time.Time]{
+			hooks.DefaultAppendRowHook[time.Time](hooks.DefaultAppendRowFn),
+			hooks.DefaultAppendRowHook[string](timeStringAppendRowFn(location)),
+			hooks.SQLNullAppendRowHook[time.Time, sql.NullTime](hooks.DefaultAppendRowFn),
+			func(col proto.ColumnOf[time.Time], value any) (bool, error) {
+				if v, ok := value.(fmt.Stringer); ok {
+					return true, timeStringAppendRowFn(location)(col, v.String())
+				}
+				return false, nil
 			},
 		},
-		rowFn: timeTimeRowFn(location),
-	}
+	}, nil
 }
 
 // Date32
-func getDate32TypedColumn(location *time.Location) typedColumn[time.Time, time.Time] {
-	return typedColumn[time.Time, time.Time]{
-		col: &proto.ColDate32{},
-		hooks: []hooks.Hook[time.Time]{
-			hooks.DefaultHook(timeTimeRowFn(location), hooks.DefaultAppendFn),
-			hooks.DefaultHook(timeStringRowFn(location), timeStringAppendFn(location)),
-			hooks.SQLNullHook[time.Time, sql.NullTime](timeTimeRowFn(location), hooks.DefaultAppendFn),
-			hooks.Hook[time.Time]{
-				AppendRowHook: func(col proto.ColumnOf[time.Time], value any) (bool, error) {
-					if v, ok := value.(fmt.Stringer); ok {
-						return true, timeStringAppendFn(location)(col, v.String())
-					}
-					return false, nil
-				},
+func initDate32Column(name string, t Type, location *time.Location) (*Date32, error) {
+	return &Date32{
+		name:   name,
+		chType: t,
+		col:    &proto.ColDate32{},
+		scanHooks: []hooks.ScanHook[time.Time]{
+			hooks.DefaultScanHook[time.Time](timeTimeRowFn(location)),
+			hooks.DefaultScanHook[string](timeStringRowFn(location)),
+			hooks.SQLNullScanHook[time.Time, sql.NullTime](timeTimeRowFn(location)),
+			hooks.SQLScanHook[time.Time, time.Time](timeTimeRowFn(location)),
+		},
+		appendHooks: []hooks.AppendHook[time.Time]{
+			hooks.DefaultAppendHook[time.Time](hooks.DefaultAppendFn),
+			hooks.DefaultAppendHook[string](timeStringAppendFn(location)),
+			hooks.SQLNullAppendHook[time.Time, sql.NullTime](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[time.Time]{
+			hooks.DefaultAppendRowHook[time.Time](hooks.DefaultAppendRowFn),
+			hooks.DefaultAppendRowHook[string](timeStringAppendRowFn(location)),
+			hooks.SQLNullAppendRowHook[time.Time, sql.NullTime](hooks.DefaultAppendRowFn),
+			func(col proto.ColumnOf[time.Time], value any) (bool, error) {
+				if v, ok := value.(fmt.Stringer); ok {
+					return true, timeStringAppendRowFn(location)(col, v.String())
+				}
+				return false, nil
 			},
 		},
-		rowFn: timeTimeRowFn(location),
-	}
+	}, nil
 }
 
 // ==== Date(32) row fn ===============
@@ -134,6 +144,17 @@ func timeStringAppendFn(location *time.Location) func(col proto.ColumnOf[time.Ti
 			}
 			col.Append(v)
 		}
+		return nil
+	}
+}
+
+func timeStringAppendRowFn(location *time.Location) func(col proto.ColumnOf[time.Time], value string) error {
+	return func(col proto.ColumnOf[time.Time], value string) error {
+		v, err := parseDate(value, location)
+		if err != nil {
+			return err
+		}
+		col.Append(v)
 		return nil
 	}
 }

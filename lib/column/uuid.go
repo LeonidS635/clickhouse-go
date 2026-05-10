@@ -7,23 +7,28 @@ import (
 	"github.com/google/uuid"
 )
 
-type UUID = Column[uuid.UUID, uuid.UUID]
-
-func initUUIDColumn(name string, t Type) (*UUID, error) {
-	typeCol := getUUIDTypedColumn()
-	return &UUID{name: name, type_: t, typedColumn: typeCol}, nil
-}
+type UUID = TypedColumn[uuid.UUID, uuid.UUID]
 
 // UUID
-func getUUIDTypedColumn() typedColumn[uuid.UUID, uuid.UUID] {
-	return typedColumn[uuid.UUID, uuid.UUID]{
-		col: &proto.ColUUID{},
-		hooks: []hooks.Hook[uuid.UUID]{
-			hooks.DefaultHook[uuid.UUID](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.DefaultHook(uuidStringRowFn, uuidStringAppendFn),
+func initUUIDColumn(name string, t Type) (*UUID, error) {
+	return &UUID{
+		name:   name,
+		chType: t,
+		col:    &proto.ColUUID{},
+		scanHooks: []hooks.ScanHook[uuid.UUID]{
+			hooks.DefaultScanHook[uuid.UUID](hooks.DefaultRowFn),
+			hooks.DefaultScanHook[string](uuidStringRowFn),
+			hooks.SQLScanHook[uuid.UUID, uuid.UUID](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[uuid.UUID],
-	}
+		appendHooks: []hooks.AppendHook[uuid.UUID]{
+			hooks.DefaultAppendHook[uuid.UUID](hooks.DefaultAppendFn),
+			hooks.DefaultAppendHook[string](uuidStringAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[uuid.UUID]{
+			hooks.DefaultAppendRowHook[uuid.UUID](hooks.DefaultAppendRowFn),
+			hooks.DefaultAppendRowHook[string](uuidStringAppendRowFn),
+		},
+	}, nil
 }
 
 // ==== UUID row fn ===================
@@ -35,12 +40,23 @@ func uuidStringRowFn(col proto.ColumnOf[uuid.UUID], row int) string {
 // ==== UUID append fn ================
 
 func uuidStringAppendFn(col proto.ColumnOf[uuid.UUID], values ...string) error {
-	for i := range values {
-		u, err := uuid.Parse(values[i])
+	uuids := make([]uuid.UUID, len(values))
+	for i, v := range values {
+		u, err := uuid.Parse(v)
 		if err != nil {
 			return err
 		}
-		col.Append(u)
+		uuids[i] = u
 	}
+	col.AppendArr(uuids)
+	return nil
+}
+
+func uuidStringAppendRowFn(col proto.ColumnOf[uuid.UUID], value string) error {
+	u, err := uuid.Parse(value)
+	if err != nil {
+		return err
+	}
+	col.Append(u)
 	return nil
 }

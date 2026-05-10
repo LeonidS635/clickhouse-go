@@ -8,27 +8,40 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 )
 
-type IPv6 = Column[net.IP, proto.IPv6]
-
-func initIPv6Column(name string, t Type) (*IPv6, error) {
-	typedCol := getIPv6TypedColumn()
-	return &IPv6{name: name, type_: t, typedColumn: typedCol}, nil
-}
+type IPv6 = TypedColumn[net.IP, proto.IPv6]
 
 // IPv6
-func getIPv6TypedColumn() typedColumn[net.IP, proto.IPv6] {
-	return typedColumn[net.IP, proto.IPv6]{
-		col: &proto.ColIPv6{},
-		hooks: []hooks.Hook[proto.IPv6]{
-			hooks.DefaultHook(ipV6NetIPRowFn, ipV6NetIPAppendFn),
-			hooks.DefaultHook(ipV6StringRowFn, ipV6StringAppendFn),
-			hooks.DefaultHook(ipV6NetipAddrRowFn, ipV6NetipAddrAppendFn),
-			hooks.DefaultHook(ipV6BytesSliceRowFn, ipV6BytesSliceAppendFn),
-			hooks.DefaultHook(ipV6BytesArrayRowFn, ipV6BytesArrayAppendFn),
-			hooks.DefaultHook(ipV6ProtoIPV6RowFn, ipV6ProtoIPV6AppendFn),
+func initIPv6Column(name string, t Type) (*IPv6, error) {
+	return &IPv6{
+		name:   name,
+		chType: t,
+		col:    &proto.ColIPv6{},
+		scanHooks: []hooks.ScanHook[proto.IPv6]{
+			hooks.DefaultScanHook[net.IP](ipV6NetIPRowFn),
+			hooks.DefaultScanHook[string](ipV6StringRowFn),
+			hooks.DefaultScanHook[netip.Addr](ipV6NetipAddrRowFn),
+			hooks.DefaultScanHook[[]byte](ipV6BytesSliceRowFn),
+			hooks.DefaultScanHook[[16]byte](ipV6BytesArrayRowFn),
+			hooks.DefaultScanHook[proto.IPv6](ipV6ProtoIPV6RowFn),
+			hooks.SQLScanHook[net.IP, proto.IPv6](ipV6NetIPRowFn),
 		},
-		rowFn: ipV6NetIPRowFn,
-	}
+		appendHooks: []hooks.AppendHook[proto.IPv6]{
+			hooks.DefaultAppendHook[net.IP](ipV6NetIPAppendFn),
+			hooks.DefaultAppendHook[string](ipV6StringAppendFn),
+			hooks.DefaultAppendHook[netip.Addr](ipV6NetipAddrAppendFn),
+			hooks.DefaultAppendHook[[]byte](ipV6BytesSliceAppendFn),
+			hooks.DefaultAppendHook[[16]byte](ipV6BytesArrayAppendFn),
+			hooks.DefaultAppendHook[proto.IPv6](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[proto.IPv6]{
+			hooks.DefaultAppendRowHook[net.IP](ipV6NetIPAppendRowFn),
+			hooks.DefaultAppendRowHook[string](ipV6StringAppendRowFn),
+			hooks.DefaultAppendRowHook[netip.Addr](ipV6NetipAddrAppendRowFn),
+			hooks.DefaultAppendRowHook[[]byte](ipV6BytesSliceAppendRowFn),
+			hooks.DefaultAppendRowHook[[16]byte](ipV6BytesArrayAppendRowFn),
+			hooks.DefaultAppendRowHook[proto.IPv6](hooks.DefaultAppendRowFn),
+		},
+	}, nil
 }
 
 // ==== IPv6 row fn ===================
@@ -90,7 +103,11 @@ func ipV6NetIPAppendFn(col proto.ColumnOf[proto.IPv6], values ...net.IP) error {
 		ips[i] = netIPToNetIPAddrV6(values[i])
 	}
 	appendV6IPs(col, ips)
+	return nil
+}
 
+func ipV6NetIPAppendRowFn(col proto.ColumnOf[proto.IPv6], value net.IP) error {
+	col.Append(proto.ToIPv6(netIPToNetIPAddrV6(value)))
 	return nil
 }
 
@@ -108,12 +125,29 @@ func ipV6StringAppendFn(col proto.ColumnOf[proto.IPv6], values ...string) error 
 		ips[i] = ip
 	}
 	appendV6IPs(col, ips)
+	return nil
+}
 
+func ipV6StringAppendRowFn(col proto.ColumnOf[proto.IPv6], value string) error {
+	ip, err := strToIPV6(value)
+	if err != nil {
+		return &ColumnConverterError{
+			Op:   "Append",
+			To:   "IPv6",
+			Hint: "invalid IP format",
+		}
+	}
+	col.Append(proto.ToIPv6(ip))
 	return nil
 }
 
 func ipV6NetipAddrAppendFn(col proto.ColumnOf[proto.IPv6], values ...netip.Addr) error {
 	appendV6IPs(col, values)
+	return nil
+}
+
+func ipV6NetipAddrAppendRowFn(col proto.ColumnOf[proto.IPv6], value netip.Addr) error {
+	col.Append(proto.ToIPv6(value))
 	return nil
 }
 
@@ -123,7 +157,11 @@ func ipV6BytesSliceAppendFn(col proto.ColumnOf[proto.IPv6], values ...[]byte) er
 		ips[i] = netIPToNetIPAddrV6(values[i])
 	}
 	appendV6IPs(col, ips)
+	return nil
+}
 
+func ipV6BytesSliceAppendRowFn(col proto.ColumnOf[proto.IPv6], value []byte) error {
+	col.Append(proto.ToIPv6(netIPToNetIPAddrV6(value)))
 	return nil
 }
 
@@ -134,7 +172,7 @@ func ipV6BytesArrayAppendFn(col proto.ColumnOf[proto.IPv6], values ...[16]byte) 
 	return nil
 }
 
-func ipV6ProtoIPV6AppendFn(col proto.ColumnOf[proto.IPv6], values ...proto.IPv6) error {
-	col.AppendArr(values)
+func ipV6BytesArrayAppendRowFn(col proto.ColumnOf[proto.IPv6], value [16]byte) error {
+	col.Append(value)
 	return nil
 }

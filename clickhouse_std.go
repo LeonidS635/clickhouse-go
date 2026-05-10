@@ -396,14 +396,26 @@ func (r *stdRows) ColumnTypeNullable(idx int) (nullable, ok bool) {
 
 func (r *stdRows) ColumnTypePrecisionScale(idx int) (precision, scale int64, ok bool) {
 	switch col := r.rows.block.Columns[idx].(type) {
-	case *column.Decimal:
+	case *column.Decimal32:
+		return col.Precision(), col.Scale(), true
+	case *column.Decimal64:
+		return col.Precision(), col.Scale(), true
+	case *column.Decimal128:
+		return col.Precision(), col.Scale(), true
+	case *column.Decimal256:
 		return col.Precision(), col.Scale(), true
 	case *column.DateTime64:
 		p, ok := col.Precision()
 		return p, 0, ok
 	case interface{ Base() column.Interface }:
 		switch col := col.Base().(type) {
-		case *column.Decimal:
+		case *column.Decimal32:
+			return col.Precision(), col.Scale(), true
+		case *column.Decimal64:
+			return col.Precision(), col.Scale(), true
+		case *column.Decimal128:
+			return col.Precision(), col.Scale(), true
+		case *column.Decimal256:
 			return col.Precision(), col.Scale(), true
 		case *column.DateTime64:
 			p, ok := col.Precision()

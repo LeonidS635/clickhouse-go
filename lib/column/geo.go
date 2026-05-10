@@ -8,36 +8,160 @@ import (
 )
 
 type (
-	Ring            = Column[orb.Ring, orb.Ring]
-	Polygon         = Column[orb.Polygon, orb.Polygon]
-	MultiPolygon    = Column[orb.MultiPolygon, orb.MultiPolygon]
-	LineString      = Column[orb.LineString, orb.LineString]
-	MultiLineString = Column[orb.MultiLineString, orb.MultiLineString]
+	Ring            = TypedColumn[orb.Ring, orb.Ring]
+	Polygon         = TypedColumn[orb.Polygon, orb.Polygon]
+	MultiPolygon    = TypedColumn[orb.MultiPolygon, orb.MultiPolygon]
+	LineString      = TypedColumn[orb.LineString, orb.LineString]
+	MultiLineString = TypedColumn[orb.MultiLineString, orb.MultiLineString]
 )
 
+// Ring
 func initRingColumn(name string, t Type) (*Ring, error) {
-	typedCol := getRingTypedColumn()
-	return &Ring{name: name, type_: t, typedColumn: typedCol}, nil
+	return &Ring{
+		name:   name,
+		chType: t,
+		col: &protoColGeoWrapper[orb.Ring, orb.Point]{
+			// Ring
+			ColArr: &proto.ColArr[orb.Point]{
+				Data: &protoColPointWrapper{
+					// Point
+					ColPoint: &proto.ColPoint{},
+				},
+			},
+		},
+		scanHooks: []hooks.ScanHook[orb.Ring]{
+			hooks.DefaultScanHook[orb.Ring](hooks.DefaultRowFn),
+		},
+		appendHooks: []hooks.AppendHook[orb.Ring]{
+			hooks.DefaultAppendHook[orb.Ring](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[orb.Ring]{
+			hooks.DefaultAppendRowHook[orb.Ring](hooks.DefaultAppendRowFn),
+		},
+	}, nil
 }
 
+// Polygon
 func initPolygonColumn(name string, t Type) (*Polygon, error) {
-	typedCol := getPolygonTypedColumn()
-	return &Polygon{name: name, type_: t, typedColumn: typedCol}, nil
+	return &Polygon{
+		name:   name,
+		chType: t,
+		col: &protoColGeoWrapper[orb.Polygon, orb.Ring]{
+			// Polygon
+			ColArr: &proto.ColArr[orb.Ring]{
+				Data: &protoColGeoWrapper[orb.Ring, orb.Point]{
+					// Ring
+					ColArr: &proto.ColArr[orb.Point]{
+						Data: &protoColPointWrapper{
+							// Point
+							ColPoint: &proto.ColPoint{},
+						},
+					},
+				},
+			},
+		},
+		scanHooks: []hooks.ScanHook[orb.Polygon]{
+			hooks.DefaultScanHook[orb.Polygon](hooks.DefaultRowFn),
+		},
+		appendHooks: []hooks.AppendHook[orb.Polygon]{
+			hooks.DefaultAppendHook[orb.Polygon](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[orb.Polygon]{
+			hooks.DefaultAppendRowHook[orb.Polygon](hooks.DefaultAppendRowFn),
+		},
+	}, nil
 }
 
+// MultiPolygon
 func initMultiPolygonColumn(name string, t Type) (*MultiPolygon, error) {
-	typedCol := getMultiPolygonTypedColumn()
-	return &MultiPolygon{name: name, type_: t, typedColumn: typedCol}, nil
+	return &MultiPolygon{
+		name:   name,
+		chType: t,
+		col: &protoColGeoWrapper[orb.MultiPolygon, orb.Polygon]{
+			// MultiPolygon
+			ColArr: &proto.ColArr[orb.Polygon]{
+				Data: &protoColGeoWrapper[orb.Polygon, orb.Ring]{
+					// Polygon
+					ColArr: &proto.ColArr[orb.Ring]{
+						Data: &protoColGeoWrapper[orb.Ring, orb.Point]{
+							// Ring
+							ColArr: &proto.ColArr[orb.Point]{
+								Data: &protoColPointWrapper{
+									// Point
+									ColPoint: &proto.ColPoint{},
+								},
+							},
+						},
+					},
+				},
+			}},
+		scanHooks: []hooks.ScanHook[orb.MultiPolygon]{
+			hooks.DefaultScanHook[orb.MultiPolygon](hooks.DefaultRowFn),
+		},
+		appendHooks: []hooks.AppendHook[orb.MultiPolygon]{
+			hooks.DefaultAppendHook[orb.MultiPolygon](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[orb.MultiPolygon]{
+			hooks.DefaultAppendRowHook[orb.MultiPolygon](hooks.DefaultAppendRowFn),
+		},
+	}, nil
 }
 
+// LineString
 func initLineStringColumn(name string, t Type) (*LineString, error) {
-	typedCol := getLineStringTypedColumn()
-	return &LineString{name: name, type_: t, typedColumn: typedCol}, nil
+	return &LineString{
+		name:   name,
+		chType: t,
+		col: &protoColGeoWrapper[orb.LineString, orb.Point]{
+			// LineString
+			ColArr: &proto.ColArr[orb.Point]{
+				Data: &protoColPointWrapper{
+					// Point
+					ColPoint: &proto.ColPoint{},
+				},
+			},
+		},
+		scanHooks: []hooks.ScanHook[orb.LineString]{
+			hooks.DefaultScanHook[orb.LineString](hooks.DefaultRowFn),
+		},
+		appendHooks: []hooks.AppendHook[orb.LineString]{
+			hooks.DefaultAppendHook[orb.LineString](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[orb.LineString]{
+			hooks.DefaultAppendRowHook[orb.LineString](hooks.DefaultAppendRowFn),
+		},
+	}, nil
 }
 
+// MultiLineString
 func initMultiLineStringColumn(name string, t Type) (*MultiLineString, error) {
-	typedCol := getMultiLineStringTypedColumn()
-	return &MultiLineString{name: name, type_: t, typedColumn: typedCol}, nil
+	return &MultiLineString{
+		name:   name,
+		chType: t,
+		col: &protoColGeoWrapper[orb.MultiLineString, orb.LineString]{
+			// MultiLineString
+			ColArr: &proto.ColArr[orb.LineString]{
+				Data: &protoColGeoWrapper[orb.LineString, orb.Point]{
+					// LineString
+					ColArr: &proto.ColArr[orb.Point]{
+						Data: &protoColPointWrapper{
+							// Point
+							ColPoint: &proto.ColPoint{},
+						},
+					},
+				},
+			},
+		},
+		scanHooks: []hooks.ScanHook[orb.MultiLineString]{
+			hooks.DefaultScanHook[orb.MultiLineString](hooks.DefaultRowFn),
+		},
+		appendHooks: []hooks.AppendHook[orb.MultiLineString]{
+			hooks.DefaultAppendHook[orb.MultiLineString](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[orb.MultiLineString]{
+			hooks.DefaultAppendRowHook[orb.MultiLineString](hooks.DefaultAppendRowFn),
+		},
+	}, nil
 }
 
 // ==== Geo column utils =================
@@ -97,118 +221,4 @@ func (w *protoColGeoWrapper[V, C]) AppendArr(values []V) {
 		baseValues[i] = []C(values[i])
 	}
 	w.ColArr.AppendArr(baseValues)
-}
-
-// Ring
-func getRingTypedColumn() typedColumn[orb.Ring, orb.Ring] {
-	return typedColumn[orb.Ring, orb.Ring]{
-		col: &protoColGeoWrapper[orb.Ring, orb.Point]{
-			// Ring
-			ColArr: &proto.ColArr[orb.Point]{
-				Data: &protoColPointWrapper{
-					// Point
-					ColPoint: &proto.ColPoint{},
-				},
-			},
-		},
-		hooks: []hooks.Hook[orb.Ring]{
-			hooks.DefaultHook[orb.Ring](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-		},
-		rowFn: hooks.DefaultRowFn[orb.Ring],
-	}
-}
-
-// Polygon
-func getPolygonTypedColumn() typedColumn[orb.Polygon, orb.Polygon] {
-	return typedColumn[orb.Polygon, orb.Polygon]{
-		col: &protoColGeoWrapper[orb.Polygon, orb.Ring]{
-			// Polygon
-			ColArr: &proto.ColArr[orb.Ring]{
-				Data: &protoColGeoWrapper[orb.Ring, orb.Point]{
-					// Ring
-					ColArr: &proto.ColArr[orb.Point]{
-						Data: &protoColPointWrapper{
-							// Point
-							ColPoint: &proto.ColPoint{},
-						},
-					},
-				},
-			},
-		},
-		hooks: []hooks.Hook[orb.Polygon]{
-			hooks.DefaultHook[orb.Polygon](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-		},
-		rowFn: hooks.DefaultRowFn[orb.Polygon],
-	}
-}
-
-// MultiPolygon
-func getMultiPolygonTypedColumn() typedColumn[orb.MultiPolygon, orb.MultiPolygon] {
-	return typedColumn[orb.MultiPolygon, orb.MultiPolygon]{
-		col: &protoColGeoWrapper[orb.MultiPolygon, orb.Polygon]{
-			// MultiPolygon
-			ColArr: &proto.ColArr[orb.Polygon]{
-				Data: &protoColGeoWrapper[orb.Polygon, orb.Ring]{
-					// Polygon
-					ColArr: &proto.ColArr[orb.Ring]{
-						Data: &protoColGeoWrapper[orb.Ring, orb.Point]{
-							// Ring
-							ColArr: &proto.ColArr[orb.Point]{
-								Data: &protoColPointWrapper{
-									// Point
-									ColPoint: &proto.ColPoint{},
-								},
-							},
-						},
-					},
-				},
-			}},
-		hooks: []hooks.Hook[orb.MultiPolygon]{
-			hooks.DefaultHook[orb.MultiPolygon](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-		},
-		rowFn: hooks.DefaultRowFn[orb.MultiPolygon],
-	}
-}
-
-// LineString
-func getLineStringTypedColumn() typedColumn[orb.LineString, orb.LineString] {
-	return typedColumn[orb.LineString, orb.LineString]{
-		col: &protoColGeoWrapper[orb.LineString, orb.Point]{
-			// LineString
-			ColArr: &proto.ColArr[orb.Point]{
-				Data: &protoColPointWrapper{
-					// Point
-					ColPoint: &proto.ColPoint{},
-				},
-			},
-		},
-		hooks: []hooks.Hook[orb.LineString]{
-			hooks.DefaultHook[orb.LineString](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-		},
-		rowFn: hooks.DefaultRowFn[orb.LineString],
-	}
-}
-
-// MultiLineString
-func getMultiLineStringTypedColumn() typedColumn[orb.MultiLineString, orb.MultiLineString] {
-	return typedColumn[orb.MultiLineString, orb.MultiLineString]{
-		col: &protoColGeoWrapper[orb.MultiLineString, orb.LineString]{
-			// MultiLineString
-			ColArr: &proto.ColArr[orb.LineString]{
-				Data: &protoColGeoWrapper[orb.LineString, orb.Point]{
-					// LineString
-					ColArr: &proto.ColArr[orb.Point]{
-						Data: &protoColPointWrapper{
-							// Point
-							ColPoint: &proto.ColPoint{},
-						},
-					},
-				},
-			},
-		},
-		hooks: []hooks.Hook[orb.MultiLineString]{
-			hooks.DefaultHook[orb.MultiLineString](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-		},
-		rowFn: hooks.DefaultRowFn[orb.MultiLineString],
-	}
 }

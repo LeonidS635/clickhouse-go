@@ -10,238 +10,264 @@ import (
 )
 
 type (
-	BFloat16 = Column[float32, float32]
-	Float32  = Column[float32, float32]
-	Float64  = Column[float64, float64]
-	Int8     = Column[int8, int8]
-	Int16    = Column[int16, int16]
-	Int32    = Column[int32, int32]
-	Int64    = Column[int64, int64]
-	UInt8    = Column[uint8, uint8]
-	UInt16   = Column[uint16, uint16]
-	UInt32   = Column[uint32, uint32]
-	UInt64   = Column[uint64, uint64]
+	BFloat16 = TypedColumn[float32, float32]
+	Float32  = TypedColumn[float32, float32]
+	Float64  = TypedColumn[float64, float64]
+	Int8     = TypedColumn[int8, int8]
+	Int16    = TypedColumn[int16, int16]
+	Int32    = TypedColumn[int32, int32]
+	Int64    = TypedColumn[int64, int64]
+	UInt8    = TypedColumn[uint8, uint8]
+	UInt16   = TypedColumn[uint16, uint16]
+	UInt32   = TypedColumn[uint32, uint32]
+	UInt64   = TypedColumn[uint64, uint64]
 )
 
-func initBFloat16Column(name string, t Type) (*BFloat16, error) {
-	typedCol := getBFloat16TypedColumn()
-	return &BFloat16{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initFloat32Column(name string, t Type) (*Float32, error) {
-	typedCol := getFloat32TypedColumn()
-	return &Float32{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initFloat64Column(name string, t Type) (*Float64, error) {
-	typedCol := getFloat64TypedColumn()
-	return &Float64{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initInt8Column(name string, t Type) (*Int8, error) {
-	typedCol := getInt8TypedColumn()
-	return &Int8{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initInt16Column(name string, t Type) (*Int16, error) {
-	typedCol := getInt16TypedColumn()
-	return &Int16{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initInt32Column(name string, t Type) (*Int32, error) {
-	typedCol := getInt32TypedColumn()
-	return &Int32{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initInt64Column(name string, t Type) (*Int64, error) {
-	typedCol := getInt64TypedColumn()
-	return &Int64{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initUInt8Column(name string, t Type) (*UInt8, error) {
-	typedCol := getUInt8TypedColumn()
-	return &UInt8{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initUInt16Column(name string, t Type) (*UInt16, error) {
-	typedCol := getUInt16TypedColumn()
-	return &UInt16{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initUInt32Column(name string, t Type) (*UInt32, error) {
-	typedCol := getUInt32TypedColumn()
-	return &UInt32{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initUInt64Column(name string, t Type) (*UInt64, error) {
-	typedCol := getUInt64TypedColumn()
-	return &UInt64{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
 // BFloat16
-func getBFloat16TypedColumn() typedColumn[float32, float32] {
-	return typedColumn[float32, float32]{
-		col: &proto.ColBFloat16{},
-		hooks: []hooks.Hook[float32]{
-			hooks.DefaultHook[float32](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.Hook[float32]{
-				AppendRowHook: reflectionBasedAppendHook[float32],
-			},
+func initBFloat16Column(name string, t Type) (*BFloat16, error) {
+	return &BFloat16{
+		name:   name,
+		chType: t,
+		col:    &proto.ColBFloat16{},
+		scanHooks: []hooks.ScanHook[float32]{
+			hooks.DefaultScanHook[float32](hooks.DefaultRowFn),
+			hooks.SQLScanHook[float32, float32](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[float32],
-	}
+		appendHooks: []hooks.AppendHook[float32]{
+			hooks.DefaultAppendHook[float32](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[float32]{
+			hooks.DefaultAppendRowHook[float32](hooks.DefaultAppendRowFn),
+			reflectionBasedAppendRowHook[float32],
+		},
+	}, nil
 }
 
 // Float32
-func getFloat32TypedColumn() typedColumn[float32, float32] {
-	return typedColumn[float32, float32]{
-		col: &proto.ColFloat32{},
-		hooks: []hooks.Hook[float32]{
-			hooks.DefaultHook[float32](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.Hook[float32]{
-				AppendRowHook: reflectionBasedAppendHook[float32],
-			},
+func initFloat32Column(name string, t Type) (*Float32, error) {
+	return &Float32{
+		name:   name,
+		chType: t,
+		col:    &proto.ColFloat32{},
+		scanHooks: []hooks.ScanHook[float32]{
+			hooks.DefaultScanHook[float32](hooks.DefaultRowFn),
+			hooks.SQLScanHook[float32, float32](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[float32],
-	}
+		appendHooks: []hooks.AppendHook[float32]{
+			hooks.DefaultAppendHook[float32](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[float32]{
+			hooks.DefaultAppendRowHook[float32](hooks.DefaultAppendRowFn),
+			reflectionBasedAppendRowHook[float32],
+		},
+	}, nil
 }
 
 // Float64
-func getFloat64TypedColumn() typedColumn[float64, float64] {
-	return typedColumn[float64, float64]{
-		col: &proto.ColFloat64{},
-		hooks: []hooks.Hook[float64]{
-			hooks.DefaultHook[float64](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.SQLNullHook[float64, sql.NullFloat64](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.Hook[float64]{
-				AppendRowHook: reflectionBasedAppendHook[float64],
-			},
+func initFloat64Column(name string, t Type) (*Float64, error) {
+	return &Float64{
+		name:   name,
+		chType: t,
+		col:    &proto.ColFloat64{},
+		scanHooks: []hooks.ScanHook[float64]{
+			hooks.DefaultScanHook[float64](hooks.DefaultRowFn),
+			hooks.SQLNullScanHook[float64, sql.NullFloat64](hooks.DefaultRowFn),
+			hooks.SQLScanHook[float64, float64](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[float64],
-	}
+		appendHooks: []hooks.AppendHook[float64]{
+			hooks.DefaultAppendHook[float64](hooks.DefaultAppendFn),
+			hooks.SQLNullAppendHook[float64, sql.NullFloat64](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[float64]{
+			hooks.DefaultAppendRowHook[float64](hooks.DefaultAppendRowFn),
+			hooks.SQLNullAppendRowHook[float64, sql.NullFloat64](hooks.DefaultAppendRowFn),
+			reflectionBasedAppendRowHook[float64],
+		},
+	}, nil
 }
 
 // Int8
-func getInt8TypedColumn() typedColumn[int8, int8] {
-	return typedColumn[int8, int8]{
-		col: &proto.ColInt8{},
-		hooks: []hooks.Hook[int8]{
-			hooks.DefaultHook[int8](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.DefaultHook[bool, int8](int8BoolRowFn, int8BoolAppendFn),
-			hooks.Hook[int8]{
-				AppendRowHook: reflectionBasedAppendHook[int8],
-			},
+func initInt8Column(name string, t Type) (*Int8, error) {
+	return &Int8{
+		name:   name,
+		chType: t,
+		col:    &proto.ColInt8{},
+		scanHooks: []hooks.ScanHook[int8]{
+			hooks.DefaultScanHook[int8](hooks.DefaultRowFn),
+			hooks.DefaultScanHook[bool, int8](int8BoolRowFn),
+			hooks.SQLScanHook[int8, int8](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[int8],
-	}
+		appendHooks: []hooks.AppendHook[int8]{
+			hooks.DefaultAppendHook[int8](hooks.DefaultAppendFn),
+			hooks.DefaultAppendHook[bool, int8](int8BoolAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[int8]{
+			hooks.DefaultAppendRowHook[int8](hooks.DefaultAppendRowFn),
+			hooks.DefaultAppendRowHook[bool, int8](int8BoolAppendRowFn),
+			reflectionBasedAppendRowHook[int8],
+		},
+	}, nil
 }
 
 // Int16
-func getInt16TypedColumn() typedColumn[int16, int16] {
-	return typedColumn[int16, int16]{
-		col: &proto.ColInt16{},
-		hooks: []hooks.Hook[int16]{
-			hooks.DefaultHook[int16](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.SQLNullHook[int16, sql.NullInt16](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.Hook[int16]{
-				AppendRowHook: reflectionBasedAppendHook[int16],
-			},
+func initInt16Column(name string, t Type) (*Int16, error) {
+	return &Int16{
+		name:   name,
+		chType: t,
+		col:    &proto.ColInt16{},
+		scanHooks: []hooks.ScanHook[int16]{
+			hooks.DefaultScanHook[int16](hooks.DefaultRowFn),
+			hooks.SQLNullScanHook[int16, sql.NullInt16](hooks.DefaultRowFn),
+			hooks.SQLScanHook[int16, int16](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[int16],
-	}
+		appendHooks: []hooks.AppendHook[int16]{
+			hooks.DefaultAppendHook[int16](hooks.DefaultAppendFn),
+			hooks.SQLNullAppendHook[int16, sql.NullInt16](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[int16]{
+			hooks.DefaultAppendRowHook[int16](hooks.DefaultAppendRowFn),
+			hooks.SQLNullAppendRowHook[int16, sql.NullInt16](hooks.DefaultAppendRowFn),
+			reflectionBasedAppendRowHook[int16],
+		},
+	}, nil
 }
 
 // Int32
-func getInt32TypedColumn() typedColumn[int32, int32] {
-	return typedColumn[int32, int32]{
-		col: &proto.ColInt32{},
-		hooks: []hooks.Hook[int32]{
-			hooks.DefaultHook[int32](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.SQLNullHook[int32, sql.NullInt32](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.Hook[int32]{
-				AppendRowHook: reflectionBasedAppendHook[int32],
-			},
+func initInt32Column(name string, t Type) (*Int32, error) {
+	return &Int32{
+		name:   name,
+		chType: t,
+		col:    &proto.ColInt32{},
+		scanHooks: []hooks.ScanHook[int32]{
+			hooks.DefaultScanHook[int32](hooks.DefaultRowFn),
+			hooks.SQLNullScanHook[int32, sql.NullInt32](hooks.DefaultRowFn),
+			hooks.SQLScanHook[int32, int32](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[int32],
-	}
+		appendHooks: []hooks.AppendHook[int32]{
+			hooks.DefaultAppendHook[int32](hooks.DefaultAppendFn),
+			hooks.SQLNullAppendHook[int32, sql.NullInt32](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[int32]{
+			hooks.DefaultAppendRowHook[int32](hooks.DefaultAppendRowFn),
+			hooks.SQLNullAppendRowHook[int32, sql.NullInt32](hooks.DefaultAppendRowFn),
+			reflectionBasedAppendRowHook[int32],
+		},
+	}, nil
 }
 
 // Int64
-func getInt64TypedColumn() typedColumn[int64, int64] {
-	return typedColumn[int64, int64]{
-		col: &proto.ColInt64{},
-		hooks: []hooks.Hook[int64]{
-			hooks.DefaultHook[int64](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.DefaultHook[time.Duration, int64](int64TimeDurationRowFn, int64TimeDurationAppendFn),
-			hooks.SQLNullHook[int64, sql.NullInt64](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.Hook[int64]{
-				AppendRowHook: reflectionBasedAppendHook[int64],
-			},
+func initInt64Column(name string, t Type) (*Int64, error) {
+	col := &proto.ColInt64{}
+	return &Int64{
+		name:   name,
+		chType: t,
+		col:    col,
+		scanHooks: []hooks.ScanHook[int64]{
+			hooks.DefaultScanHook[int64](hooks.DefaultRowFn),
+			hooks.DefaultScanHook[time.Duration](int64TimeDurationRowFn),
+			hooks.SQLNullScanHook[int64, sql.NullInt64](hooks.DefaultRowFn),
+			hooks.SQLScanHook[int64, int64](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[int64],
-	}
+		appendHooks: []hooks.AppendHook[int64]{
+			hooks.DefaultAppendHook[int64](hooks.DefaultAppendFn),
+			hooks.DefaultAppendHook[time.Duration, int64](int64TimeDurationAppendFn),
+			hooks.SQLNullAppendHook[int64, sql.NullInt64](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[int64]{
+			hooks.DefaultAppendRowHook[int64](hooks.DefaultAppendRowFn),
+			hooks.DefaultAppendRowHook[time.Duration, int64](int64TimeDurationAppendRowFn),
+			hooks.SQLNullAppendRowHook[int64, sql.NullInt64](hooks.DefaultAppendRowFn),
+			reflectionBasedAppendRowHook[int64],
+		},
+	}, nil
 }
 
 // UInt8
-func getUInt8TypedColumn() typedColumn[uint8, uint8] {
-	return typedColumn[uint8, uint8]{
-		col: &proto.ColUInt8{},
-		hooks: []hooks.Hook[uint8]{
-			hooks.DefaultHook[uint8](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.DefaultHook[bool, uint8](int8BoolRowFn, int8BoolAppendFn),
-			hooks.Hook[uint8]{
-				AppendRowHook: reflectionBasedAppendHook[uint8],
-			},
+func initUInt8Column(name string, t Type) (*UInt8, error) {
+	return &UInt8{
+		name:   name,
+		chType: t,
+		col:    &proto.ColUInt8{},
+		scanHooks: []hooks.ScanHook[uint8]{
+			hooks.DefaultScanHook[uint8](hooks.DefaultRowFn),
+			hooks.DefaultScanHook[bool, uint8](int8BoolRowFn),
+			hooks.SQLScanHook[uint8, uint8](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[uint8],
-	}
+		appendHooks: []hooks.AppendHook[uint8]{
+			hooks.DefaultAppendHook[uint8](hooks.DefaultAppendFn),
+			hooks.DefaultAppendHook[bool, uint8](int8BoolAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[uint8]{
+			hooks.DefaultAppendRowHook[uint8](hooks.DefaultAppendRowFn),
+			hooks.DefaultAppendRowHook[bool, uint8](int8BoolAppendRowFn),
+			reflectionBasedAppendRowHook[uint8],
+		},
+	}, nil
 }
 
 // UInt16
-func getUInt16TypedColumn() typedColumn[uint16, uint16] {
-	return typedColumn[uint16, uint16]{
-		col: &proto.ColUInt16{},
-		hooks: []hooks.Hook[uint16]{
-			hooks.DefaultHook[uint16](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.Hook[uint16]{
-				AppendRowHook: reflectionBasedAppendHook[uint16],
-			},
+func initUInt16Column(name string, t Type) (*UInt16, error) {
+	return &UInt16{
+		name:   name,
+		chType: t,
+		col:    &proto.ColUInt16{},
+		scanHooks: []hooks.ScanHook[uint16]{
+			hooks.DefaultScanHook[uint16](hooks.DefaultRowFn),
+			hooks.SQLScanHook[uint16, uint16](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[uint16],
-	}
+		appendHooks: []hooks.AppendHook[uint16]{
+			hooks.DefaultAppendHook[uint16](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[uint16]{
+			hooks.DefaultAppendRowHook[uint16](hooks.DefaultAppendRowFn),
+			reflectionBasedAppendRowHook[uint16],
+		},
+	}, nil
 }
 
 // UInt32
-func getUInt32TypedColumn() typedColumn[uint32, uint32] {
-	return typedColumn[uint32, uint32]{
-		col: &proto.ColUInt32{},
-		hooks: []hooks.Hook[uint32]{
-			hooks.DefaultHook[uint32](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.Hook[uint32]{
-				AppendRowHook: reflectionBasedAppendHook[uint32],
-			},
+func initUInt32Column(name string, t Type) (*UInt32, error) {
+	return &UInt32{
+		name:   name,
+		chType: t,
+		col:    &proto.ColUInt32{},
+		scanHooks: []hooks.ScanHook[uint32]{
+			hooks.DefaultScanHook[uint32](hooks.DefaultRowFn),
+			hooks.SQLScanHook[uint32, uint32](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[uint32],
-	}
+		appendHooks: []hooks.AppendHook[uint32]{
+			hooks.DefaultAppendHook[uint32](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[uint32]{
+			hooks.DefaultAppendRowHook[uint32](hooks.DefaultAppendRowFn),
+			reflectionBasedAppendRowHook[uint32],
+		},
+	}, nil
 }
 
 // UInt64
-func getUInt64TypedColumn() typedColumn[uint64, uint64] {
-	return typedColumn[uint64, uint64]{
-		col: &proto.ColUInt64{},
-		hooks: []hooks.Hook[uint64]{
-			hooks.DefaultHook[uint64](hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.Hook[uint64]{
-				AppendRowHook: reflectionBasedAppendHook[uint64],
-			},
+func initUInt64Column(name string, t Type) (*UInt64, error) {
+	return &UInt64{
+		name:   name,
+		chType: t,
+		col:    &proto.ColUInt64{},
+		scanHooks: []hooks.ScanHook[uint64]{
+			hooks.DefaultScanHook[uint64](hooks.DefaultRowFn),
+			hooks.SQLScanHook[uint64, uint64](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[uint64],
-	}
+		appendHooks: []hooks.AppendHook[uint64]{
+			hooks.DefaultAppendHook[uint64](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[uint64]{
+			hooks.DefaultAppendRowHook[uint64](hooks.DefaultAppendRowFn),
+			reflectionBasedAppendRowHook[uint64],
+		},
+	}, nil
 }
 
 // ==== Reflection-based append hook ==
 
-func reflectionBasedAppendHook[T any](col proto.ColumnOf[T], value any) (bool, error) {
+func reflectionBasedAppendRowHook[T any](col proto.ColumnOf[T], value any) (bool, error) {
 	colScanType := reflect.TypeFor[T]()
 	if rv := reflect.ValueOf(value); rv.Kind() == colScanType.Kind() || rv.CanConvert(colScanType) {
 		col.Append(rv.Convert(colScanType).Interface().(T))
@@ -267,6 +293,15 @@ func int8BoolAppendFn[T int8 | uint8](col proto.ColumnOf[T], values ...bool) err
 	return nil
 }
 
+func int8BoolAppendRowFn[T int8 | uint8](col proto.ColumnOf[T], value bool) error {
+	if value {
+		col.Append(1)
+	} else {
+		col.Append(0)
+	}
+	return nil
+}
+
 // ==== Int64/Duration fn =============
 
 func int64TimeDurationRowFn(col proto.ColumnOf[int64], row int) time.Duration {
@@ -279,5 +314,10 @@ func int64TimeDurationAppendFn(col proto.ColumnOf[int64], values ...time.Duratio
 		ints[i] = int64(values[i])
 	}
 	col.AppendArr(ints)
+	return nil
+}
+
+func int64TimeDurationAppendRowFn(col proto.ColumnOf[int64], value time.Duration) error {
+	col.Append(int64(value))
 	return nil
 }

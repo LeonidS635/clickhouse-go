@@ -1,7 +1,6 @@
 package column
 
 import (
-	"database/sql"
 	"database/sql/driver"
 	"fmt"
 	"reflect"
@@ -10,28 +9,40 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2/lib/column/hooks"
 )
 
-type typedColumn[V, C any] struct {
-	col   proto.ColumnOf[C]
-	hooks []hooks.Hook[C]
+type TypedColumn[V, C any] struct {
+	name   string
+	chType Type
 
-	rowFn func(col proto.ColumnOf[C], row int) V
+	col proto.ColumnOf[C]
+
+	scanHooks      []hooks.ScanHook[C]
+	appendHooks    []hooks.AppendHook[C]
+	appendRowHooks []hooks.AppendRowHook[C]
 }
 
-func (tc *typedColumn[V, C]) scanType() reflect.Type {
+func (tc *TypedColumn[V, C]) Name() string {
+	return tc.name
+}
+
+func (tc *TypedColumn[V, C]) Type() Type {
+	return tc.chType
+}
+
+func (tc *TypedColumn[V, C]) ScanType() reflect.Type {
 	return reflect.TypeFor[V]()
 }
 
-func (tc *typedColumn[V, C]) rows() int {
+func (tc *TypedColumn[V, C]) Rows() int {
 	return tc.col.Rows()
 }
 
-func (tc *typedColumn[V, C]) reset() {
+func (tc *TypedColumn[V, C]) Reset() {
 	tc.col.Reset()
 }
 
-func (tc *typedColumn[V, C]) row(i int, ptr bool) any {
+func (tc *TypedColumn[V, C]) Row(i int, ptr bool) any {
 	var dest V
-	if err := tc.scanRow("", &dest, i); err != nil {
+	if err := tc.ScanRow(&dest, i); err != nil {
 		// this should be unreachable
 		// every column must scan into the base type V
 		return nil
@@ -41,43 +52,27 @@ func (tc *typedColumn[V, C]) row(i int, ptr bool) any {
 		return &dest
 	}
 	return dest
-
-	// value := tc.rowFn(tc.col, i)
-	// if ptr {
-	// 	return &value
-	// }
-	// return value
 }
 
-func (tc *typedColumn[V, C]) scanRow(t Type, dest any, row int) error {
-	for _, h := range tc.hooks {
-		if h.ScanHook != nil {
-			if ok, err := h.ScanHook(tc.col, dest, row); ok {
-				return err
-			}
+func (tc *TypedColumn[V, C]) ScanRow(dest any, row int) error {
+	for _, h := range tc.scanHooks {
+		if ok, err := h(tc.col, dest, row); ok {
+			return err
 		}
-	}
-
-	// This block can be implemented in a separate hook, which would eliminate the rowFn field.
-	// But it is used almost everywhere, so maybe it's better to keep it here.
-	if scanner, ok := dest.(sql.Scanner); ok {
-		return scanner.Scan(tc.rowFn(tc.col, row))
 	}
 
 	return &ColumnConverterError{
 		Op:   "ScanRow",
 		To:   fmt.Sprintf("%T", dest),
-		From: string(t),
-		Hint: fmt.Sprintf("try using *%s", tc.scanType()),
+		From: string(tc.chType),
+		Hint: fmt.Sprintf("try using *%s", tc.ScanType()),
 	}
 }
 
-func (tc *typedColumn[V, C]) append(t Type, values any) ([]uint8, error) {
-	for _, h := range tc.hooks {
-		if h.AppendHook != nil {
-			if ok, nulls, err := h.AppendHook(tc.col, values); ok {
-				return nulls, err
-			}
+func (tc *TypedColumn[V, C]) Append(values any) ([]uint8, error) {
+	for _, h := range tc.appendHooks {
+		if ok, nulls, err := h(tc.col, values); ok {
+			return nulls, err
 		}
 	}
 
@@ -86,27 +81,25 @@ func (tc *typedColumn[V, C]) append(t Type, values any) ([]uint8, error) {
 		if err != nil {
 			return nil, &ColumnConverterError{
 				Op:   "Append",
-				To:   string(t),
+				To:   string(tc.chType),
 				From: fmt.Sprintf("%T", values),
 				Hint: "could not get driver.Valuer value",
 			}
 		}
-		return tc.append(t, v)
+		return tc.Append(v)
 	}
 
 	return nil, &ColumnConverterError{
 		Op:   "Append",
-		To:   string(t),
+		To:   string(tc.chType),
 		From: fmt.Sprintf("%T", values),
 	}
 }
 
-func (tc *typedColumn[V, C]) appendRow(t Type, value any) error {
-	for _, h := range tc.hooks {
-		if h.AppendRowHook != nil {
-			if ok, err := h.AppendRowHook(tc.col, value); ok {
-				return err
-			}
+func (tc *TypedColumn[V, C]) AppendRow(value any) error {
+	for _, h := range tc.appendRowHooks {
+		if ok, err := h(tc.col, value); ok {
+			return err
 		}
 	}
 
@@ -115,25 +108,25 @@ func (tc *typedColumn[V, C]) appendRow(t Type, value any) error {
 		if err != nil {
 			return &ColumnConverterError{
 				Op:   "AppendRow",
-				To:   string(t),
+				To:   string(tc.chType),
 				From: fmt.Sprintf("%T", value),
 				Hint: "could not get driver.Valuer value",
 			}
 		}
-		return tc.appendRow(t, v)
+		return tc.AppendRow(v)
 	}
 
 	return &ColumnConverterError{
 		Op:   "AppendRow",
-		To:   string(t),
+		To:   string(tc.chType),
 		From: fmt.Sprintf("%T", value),
 	}
 }
 
-func (tc *typedColumn[V, C]) decode(reader *proto.Reader, rows int) error {
+func (tc *TypedColumn[V, C]) Decode(reader *proto.Reader, rows int) error {
 	return tc.col.DecodeColumn(reader, rows)
 }
 
-func (tc *typedColumn[V, C]) encode(buffer *proto.Buffer) {
+func (tc *TypedColumn[V, C]) Encode(buffer *proto.Buffer) {
 	tc.col.EncodeColumn(buffer)
 }
