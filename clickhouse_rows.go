@@ -134,6 +134,10 @@ func (r *row) Err() error {
 	return r.err
 }
 
+func (r *row) Columns() []string {
+	return r.rows.columns
+}
+
 func (r *row) ScanStruct(dest any) error {
 	if r.err != nil {
 		return r.err

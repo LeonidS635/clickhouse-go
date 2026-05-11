@@ -48,6 +48,7 @@ type (
 		Close() error
 	}
 	Row interface {
+		Columns() []string
 		Err() error
 		Scan(dest ...any) error
 		ScanStruct(dest any) error
