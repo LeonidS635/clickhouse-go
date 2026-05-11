@@ -2,10 +2,7 @@ package column
 
 import (
 	"database/sql"
-	"encoding"
 	"encoding/json"
-	"fmt"
-	"unsafe"
 
 	"github.com/ClickHouse/ch-go/proto"
 
@@ -14,56 +11,52 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/types"
 )
 
-type String = Column[string, string]
-
-func initStringColumn(name string, t Type) (*String, error) {
-	typedCol := getStringTypedColumn(name)
-	return &String{name: name, type_: t, typedColumn: typedCol}, nil
-}
+type String = TypedColumn[string, string]
 
 // String
-func getStringTypedColumn(name string) typedColumn[string, string] {
-	return typedColumn[string, string]{
-		col: colStrProvider(name),
-		hooks: []hooks.Hook[string]{
-			hooks.DefaultHook[string](types.FieldTypeIDString, hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.SQLNullHook[string, sql.NullString](types.FieldTypeIDString, hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.DefaultHook(types.FieldTypeIDSliceByte, stringSliceBytesRowFn, stringSliceBytesAppendFn),
-			hooks.DefaultHook(types.FieldTypeIDJSONRawMessage, stringJSONRawMessageRowFn, stringJSONRawMessageAppendFn),
-			{
-				ScanHook: func(col proto.ColumnOf[string], dest any, row int) (bool, error) {
-					if d, ok := dest.(encoding.BinaryUnmarshaler); ok {
-						v := col.Row(row)
-						return true, d.UnmarshalBinary(binary.Str2Bytes(v, len(v)))
-					}
-					return false, nil
-				},
-				AppendRowHook: func(col proto.ColumnOf[string], value any) (bool, error) {
-					if s, ok := value.(fmt.Stringer); ok {
-						col.Append(s.String())
-						return true, nil
-					}
-					return false, nil
-				},
-				TypedScanHook: func(col proto.ColumnOf[string], dest unsafe.Pointer, destTypeID uint8, row int) (bool, error) {
-					if destTypeID == types.FieldTypeIDBinaryUnmarshaler {
-						v := col.Row(row)
-						(*(*encoding.BinaryUnmarshaler)(dest)).UnmarshalBinary(binary.Str2Bytes(v, len(v)))
-						return true, nil
-					}
-					return false, nil
-				},
-				TypedAppendRowHook: func(col proto.ColumnOf[string], value unsafe.Pointer, valueTypeID uint8) (bool, error) {
-					if valueTypeID == types.FieldTypeIDStringer {
-						col.Append((*(*fmt.Stringer)(value)).String())
-						return true, nil
-					}
-					return false, nil
-				},
-			},
+func initStringColumn(name string, t Type) (*String, error) {
+	return &String{
+		name:   name,
+		chType: t,
+		col:    colStrProvider(name),
+		scanHooks: []hooks.ScanHook[string]{
+			hooks.DefaultScanHook[string](hooks.DefaultRowFn),
+			hooks.DefaultScanHook[[]byte](stringSliceBytesRowFn),
+			hooks.DefaultScanHook[json.RawMessage](stringJSONRawMessageRowFn),
+			hooks.SQLNullScanHook[string, sql.NullString](hooks.DefaultRowFn),
+			hooks.BinaryUnmarshalerScanHook[string](stringSliceBytesRowFn),
+			hooks.SQLScanHook[string, string](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[string],
-	}
+		appendHooks: []hooks.AppendHook[string]{
+			hooks.DefaultAppendHook[string](hooks.DefaultAppendFn),
+			hooks.DefaultAppendHook[[]byte](stringSliceBytesAppendFn),
+			hooks.DefaultAppendHook[json.RawMessage](stringSliceBytesAppendFn),
+			hooks.SQLNullAppendHook[string, sql.NullString](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[string]{
+			hooks.DefaultAppendRowHook[string](hooks.DefaultAppendRowFn),
+			hooks.DefaultAppendRowHook[[]byte](stringSliceBytesAppendRowFn),
+			hooks.DefaultAppendRowHook[json.RawMessage](stringSliceBytesAppendRowFn),
+			hooks.SQLNullAppendRowHook[string, sql.NullString](hooks.DefaultAppendRowFn),
+			hooks.StringerAppendRowHook[string](hooks.DefaultAppendRowFn),
+		},
+		// typed
+		typedScanHooks: []hooks.TypedScanHook[string]{
+			hooks.DefaultTypedScanHook[string](types.FieldTypeIDString, hooks.DefaultRowFn),
+			hooks.DefaultTypedScanHook[[]byte](types.FieldTypeIDSliceByte, stringSliceBytesRowFn),
+			hooks.DefaultTypedScanHook[json.RawMessage](types.FieldTypeIDJSONRawMessage, stringJSONRawMessageRowFn),
+			hooks.SQLNullTypedScanHook[string](types.FieldTypeIDString, hooks.DefaultRowFn),
+			hooks.BinaryUnmarshalerTypedScanHook[string](stringSliceBytesRowFn),
+			hooks.SQLTypedScanHook[string, string](types.FieldTypeIDString, hooks.DefaultRowFn),
+		},
+		typedAppendRowHooks: []hooks.TypedAppendRowHook[string]{
+			hooks.DefaultTypedAppendRowHook[string](types.FieldTypeIDString, hooks.DefaultAppendRowFn),
+			hooks.DefaultTypedAppendRowHook[[]byte](types.FieldTypeIDSliceByte, stringSliceBytesAppendRowFn),
+			hooks.DefaultTypedAppendRowHook[json.RawMessage](types.FieldTypeIDJSONRawMessage, stringSliceBytesAppendRowFn),
+			hooks.SQLNullTypedAppendRowHook[string](types.FieldTypeIDString, hooks.DefaultAppendRowFn),
+			hooks.StringerTypedAppendRowHook[string](hooks.DefaultAppendRowFn),
+		},
+	}, nil
 }
 
 // ==== String row fn =================
@@ -80,16 +73,16 @@ func stringJSONRawMessageRowFn(col proto.ColumnOf[string], row int) json.RawMess
 
 // ==== String append fn ==============
 
-func stringSliceBytesAppendFn(col proto.ColumnOf[string], values ...[]byte) error {
-	for i := range values {
-		col.Append(string(values[i]))
+func stringSliceBytesAppendFn[T []byte | json.RawMessage](col proto.ColumnOf[string], values ...T) error {
+	strings := make([]string, len(values))
+	for i, v := range values {
+		strings[i] = string(v)
 	}
+	col.AppendArr(strings)
 	return nil
 }
 
-func stringJSONRawMessageAppendFn(col proto.ColumnOf[string], values ...json.RawMessage) error {
-	for i := range values {
-		col.Append(string(values[i]))
-	}
+func stringSliceBytesAppendRowFn[T []byte | json.RawMessage](col proto.ColumnOf[string], value T) error {
+	col.Append(string(value))
 	return nil
 }

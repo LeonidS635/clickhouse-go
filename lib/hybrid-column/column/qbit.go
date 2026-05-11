@@ -8,15 +8,115 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/types"
 )
 
-type QBit = Column[[]float32, []float32]
+type QBit = TypedColumn[[]float32, []float32]
 
+// QBit
 func initQBitColumn(name string, t Type) (*QBit, error) {
-	typedCol, err := getQBitTypedColumn(t)
+	elementType, dimension, err := proto.ParseQBitType(proto.ColumnType(t))
 	if err != nil {
 		return nil, err
 	}
-	return &QBit{name: name, type_: t, typedColumn: typedCol}, nil
+
+	qbitCol, err := proto.NewColQBit(elementType, dimension)
+	if err != nil {
+		return nil, err
+	}
+
+	return &QBit{
+		name:   name,
+		chType: t,
+		col:    &protoColQBitWrapper{ColQBit: qbitCol},
+		scanHooks: []hooks.ScanHook[[]float32]{
+			hooks.DefaultScanHook[[]float32](hooks.DefaultRowFn),
+			hooks.DefaultScanHook[[]float64](qBitFloats64SliceRowFn),
+			hooks.SQLScanHook[[]float32, []float32](hooks.DefaultRowFn),
+		},
+		appendHooks: []hooks.AppendHook[[]float32]{
+			hooks.DefaultAppendHook[[]float32](qBitFloats32SliceAppendFn(dimension)),
+			hooks.DefaultAppendHook[[]float64](qBitFloats64SliceAppendFn(dimension)),
+			func(col proto.ColumnOf[[]float32], values any) (bool, []uint8, error) {
+				switch v := values.(type) {
+				case [][]*float32:
+					// Support nullable vectors
+					nulls := make([]uint8, len(v))
+					for i, vector := range v {
+						if vector == nil {
+							nulls[i] = 1
+							// Append zero vector
+							col.Append(make([]float32, dimension))
+						} else {
+							if len(vector) != dimension {
+								return true, nil, fmt.Errorf("vector dimension mismatch: expected %d, got %d", dimension, len(vector))
+							}
+
+							// Dereference pointers
+							derefVector := make([]float32, len(vector))
+							for j, ptr := range vector {
+								if ptr != nil {
+									derefVector[j] = *ptr
+								}
+							}
+							col.Append(derefVector)
+						}
+					}
+					return true, nulls, nil
+				default:
+					return false, nil, nil
+				}
+			},
+		},
+		appendRowHooks: []hooks.AppendRowHook[[]float32]{
+			hooks.DefaultAppendRowHook[[]float32](qBitFloats32SliceAppendRowFn(dimension)),
+			hooks.DefaultAppendRowHook[[]float64](qBitFloats64SliceAppendRowFn(dimension)),
+			func(col proto.ColumnOf[[]float32], value any) (bool, error) {
+				switch v := value.(type) {
+				case []*float32:
+					if len(v) != dimension {
+						return true, fmt.Errorf("vector dimension mismatch: expected %d, got %d", dimension, len(v))
+					}
+
+					// Vector with potentially nil elements
+					vector := make([]float32, len(v))
+					for i, ptr := range v {
+						if ptr != nil {
+							vector[i] = *ptr
+						}
+					}
+					col.Append(vector)
+					return true, nil
+				case []*float64:
+					if len(v) != dimension {
+						return true, fmt.Errorf("vector dimension mismatch: expected %d, got %d", dimension, len(v))
+					}
+
+					// Vector with potentially nil elements
+					vector := make([]float32, len(v))
+					for i, ptr := range v {
+						if ptr != nil {
+							vector[i] = float32(*ptr)
+						}
+					}
+					col.Append(vector)
+					return true, nil
+				default:
+					return false, nil
+				}
+			},
+		},
+		// typed
+		typedScanHooks: []hooks.TypedScanHook[[]float32]{
+			hooks.DefaultTypedScanHook[[]float32](types.FieldTypeIDSliceFloat32, hooks.DefaultRowFn),
+			hooks.DefaultTypedScanHook[[]float64](types.FieldTypeIDSliceFloat64, qBitFloats64SliceRowFn),
+			hooks.SQLTypedScanHook[[]float32, []float32](types.FieldTypeIDSliceFloat32, hooks.DefaultRowFn),
+		},
+		typedAppendRowHooks: []hooks.TypedAppendRowHook[[]float32]{
+			hooks.DefaultTypedAppendRowHook[[]float32](types.FieldTypeIDSliceFloat32, qBitFloats32SliceAppendRowFn(dimension)),
+			hooks.DefaultTypedAppendRowHook[[]float64](types.FieldTypeIDSliceFloat64, qBitFloats64SliceAppendRowFn(dimension)),
+		},
+	}, nil
 }
+
+// ==== QBit column wrapper ===========
 
 type protoColQBitWrapper struct {
 	dimension int
@@ -45,94 +145,6 @@ func (c *protoColQBitWrapper) AppendArr(vectors [][]float32) {
 	}
 }
 
-// QBit
-func getQBitTypedColumn(t Type) (typedColumn[[]float32, []float32], error) {
-	elementType, dimension, err := proto.ParseQBitType(proto.ColumnType(t))
-	if err != nil {
-		return typedColumn[[]float32, []float32]{}, err
-	}
-
-	qbitCol, err := proto.NewColQBit(elementType, dimension)
-	if err != nil {
-		return typedColumn[[]float32, []float32]{}, err
-	}
-
-	return typedColumn[[]float32, []float32]{
-		col: &protoColQBitWrapper{ColQBit: qbitCol},
-		hooks: []hooks.Hook[[]float32]{
-			hooks.DefaultHook(types.FieldTypeIDSliceFloat32, hooks.DefaultRowFn, qBitFloats32SliceAppendFn(dimension)),
-			hooks.DefaultHook(types.FieldTypeIDSliceFloat64, qBitFloats64SliceRowFn, qBitFloats64SliceAppendFn(dimension)),
-			hooks.Hook[[]float32]{
-				AppendHook: func(col proto.ColumnOf[[]float32], values any) (bool, []uint8, error) {
-					switch v := values.(type) {
-					case [][]*float32:
-						// Support nullable vectors
-						nulls := make([]uint8, len(v))
-						for i, vector := range v {
-							if vector == nil {
-								nulls[i] = 1
-								// Append zero vector
-								col.Append(make([]float32, dimension))
-							} else {
-								if len(vector) != dimension {
-									return true, nil, fmt.Errorf("vector dimension mismatch: expected %d, got %d", dimension, len(vector))
-								}
-
-								// Dereference pointers
-								derefVector := make([]float32, len(vector))
-								for j, ptr := range vector {
-									if ptr != nil {
-										derefVector[j] = *ptr
-									}
-								}
-								col.Append(derefVector)
-							}
-						}
-						return true, nulls, nil
-					default:
-						return false, nil, nil
-					}
-				},
-				AppendRowHook: func(col proto.ColumnOf[[]float32], value any) (bool, error) {
-					switch v := value.(type) {
-					case []*float32:
-						if len(v) != dimension {
-							return true, fmt.Errorf("vector dimension mismatch: expected %d, got %d", dimension, len(v))
-						}
-
-						// Vector with potentially nil elements
-						vector := make([]float32, len(v))
-						for i, ptr := range v {
-							if ptr != nil {
-								vector[i] = *ptr
-							}
-						}
-						col.Append(vector)
-						return true, nil
-					case []*float64:
-						if len(v) != dimension {
-							return true, fmt.Errorf("vector dimension mismatch: expected %d, got %d", dimension, len(v))
-						}
-
-						// Vector with potentially nil elements
-						vector := make([]float32, len(v))
-						for i, ptr := range v {
-							if ptr != nil {
-								vector[i] = float32(*ptr)
-							}
-						}
-						col.Append(vector)
-						return true, nil
-					default:
-						return false, nil
-					}
-				},
-			},
-		},
-		rowFn: hooks.DefaultRowFn[[]float32],
-	}, nil
-}
-
 // ==== QBit row fn ===================
 
 func qBitFloats64SliceRowFn(col proto.ColumnOf[[]float32], row int) []float64 {
@@ -149,19 +161,32 @@ func qBitFloats64SliceRowFn(col proto.ColumnOf[[]float32], row int) []float64 {
 
 func qBitFloats32SliceAppendFn(dimension int) func(col proto.ColumnOf[[]float32], values ...[]float32) error {
 	return func(col proto.ColumnOf[[]float32], values ...[]float32) error {
-		for _, vector := range values {
+		vectors := make([][]float32, len(values))
+		for i, vector := range values {
 			if len(vector) != dimension {
 				return fmt.Errorf("vector dimension mismatch: expected %d, got %d", dimension, len(vector))
 			}
-			col.Append(vector)
+			vectors[i] = vector
 		}
+		col.AppendArr(vectors)
+		return nil
+	}
+}
+
+func qBitFloats32SliceAppendRowFn(dimension int) func(col proto.ColumnOf[[]float32], value []float32) error {
+	return func(col proto.ColumnOf[[]float32], value []float32) error {
+		if len(value) != dimension {
+			return fmt.Errorf("vector dimension mismatch: expected %d, got %d", dimension, len(value))
+		}
+		col.Append(value)
 		return nil
 	}
 }
 
 func qBitFloats64SliceAppendFn(dimension int) func(col proto.ColumnOf[[]float32], values ...[]float64) error {
 	return func(col proto.ColumnOf[[]float32], values ...[]float64) error {
-		for _, vector := range values {
+		vectors := make([][]float32, len(values))
+		for i, vector := range values {
 			if len(vector) != dimension {
 				return fmt.Errorf("vector dimension mismatch: expected %d, got %d", dimension, len(vector))
 			}
@@ -170,8 +195,24 @@ func qBitFloats64SliceAppendFn(dimension int) func(col proto.ColumnOf[[]float32]
 			for i, v := range vector {
 				f32Vector[i] = float32(v)
 			}
-			col.Append(f32Vector)
+			vectors[i] = f32Vector
 		}
+		col.AppendArr(vectors)
+		return nil
+	}
+}
+
+func qBitFloats64SliceAppendRowFn(dimension int) func(col proto.ColumnOf[[]float32], value []float64) error {
+	return func(col proto.ColumnOf[[]float32], value []float64) error {
+		if len(value) != dimension {
+			return fmt.Errorf("vector dimension mismatch: expected %d, got %d", dimension, len(value))
+		}
+
+		f32Vector := make([]float32, len(value))
+		for i, v := range value {
+			f32Vector[i] = float32(v)
+		}
+		col.Append(f32Vector)
 		return nil
 	}
 }

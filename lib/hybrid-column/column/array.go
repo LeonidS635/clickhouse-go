@@ -223,19 +223,19 @@ func (col *Array) append(elem reflect.Value, level int) error {
 
 func (col *Array) appendOffset(level int, offset uint64) {
 	if ln := col.offsets[level].values.Rows(); ln != 0 {
-		offset += col.offsets[level].values.typedColumn.col.Row(ln - 1)
+		offset += col.offsets[level].values.col.Row(ln - 1)
 	}
-	col.offsets[level].values.typedColumn.col.Append(offset)
+	col.offsets[level].values.col.Append(offset)
 }
 
 func (col *Array) Decode(reader *proto.Reader, rows int) error {
 	for _, offset := range col.offsets {
-		if err := offset.values.typedColumn.col.DecodeColumn(reader, rows); err != nil {
+		if err := offset.values.col.DecodeColumn(reader, rows); err != nil {
 			return err
 		}
 		switch {
 		case offset.values.Rows() > 0:
-			rows = int(offset.values.typedColumn.col.Row(offset.values.typedColumn.col.Rows() - 1))
+			rows = int(offset.values.col.Row(offset.values.col.Rows() - 1))
 		default:
 			rows = 0
 		}
@@ -245,7 +245,7 @@ func (col *Array) Decode(reader *proto.Reader, rows int) error {
 
 func (col *Array) Encode(buffer *proto.Buffer) {
 	for _, offset := range col.offsets {
-		offset.values.typedColumn.col.EncodeColumn(buffer)
+		offset.values.col.EncodeColumn(buffer)
 	}
 	col.values.Encode(buffer)
 }
@@ -306,11 +306,11 @@ func (col *Array) scanSlice(sliceType reflect.Type, row int, level int) (reflect
 	// We could try and set - if it exceeds just return immediately
 	offset := col.offsets[level]
 	var (
-		end   = offset.values.typedColumn.col.Row(row)
+		end   = offset.values.col.Row(row)
 		start = uint64(0)
 	)
 	if row > 0 {
-		start = offset.values.typedColumn.col.Row(row - 1)
+		start = offset.values.col.Row(row - 1)
 	}
 	base := offset.scanType.Elem()
 	isPtr := base.Kind() == reflect.Ptr
@@ -434,11 +434,11 @@ func (col *Array) scanSliceOfMaps(sliceType reflect.Type, row int) (reflect.Valu
 	// Array(Tuple so depth 1 for JSON
 	offset := col.offsets[0]
 	var (
-		end   = offset.values.typedColumn.col.Row(row)
+		end   = offset.values.col.Row(row)
 		start = uint64(0)
 	)
 	if row > 0 {
-		start = offset.values.typedColumn.col.Row(row - 1)
+		start = offset.values.col.Row(row - 1)
 	}
 	if end-start > 0 {
 		rSlice := reflect.MakeSlice(sliceType, 0, int(end-start))
@@ -472,11 +472,11 @@ func (col *Array) scanSliceOfStructs(sliceType reflect.Type, row int) (reflect.V
 	// Array(Tuple so depth 1 for JSON
 	offset := col.offsets[0]
 	var (
-		end   = offset.values.typedColumn.col.Row(row)
+		end   = offset.values.col.Row(row)
 		start = uint64(0)
 	)
 	if row > 0 {
-		start = offset.values.typedColumn.col.Row(row - 1)
+		start = offset.values.col.Row(row - 1)
 	}
 	if end-start > 0 {
 		// create a slice of the type from the sliceType - if this might be any as its driven by the target datastructure

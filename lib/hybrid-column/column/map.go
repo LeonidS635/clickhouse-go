@@ -190,9 +190,9 @@ func (col *Map) AppendRow(v any) error {
 		}
 		var prev int64
 		if n := col.offsets.Rows(); n != 0 {
-			prev = col.offsets.typedColumn.col.Row(n - 1)
+			prev = col.offsets.col.Row(n - 1)
 		}
-		col.offsets.typedColumn.col.Append(prev + size)
+		col.offsets.col.Append(prev + size)
 		return nil
 	}
 
@@ -211,9 +211,9 @@ func (col *Map) AppendRow(v any) error {
 		}
 		var prev int64
 		if n := col.offsets.Rows(); n != 0 {
-			prev = col.offsets.typedColumn.col.Row(n - 1)
+			prev = col.offsets.col.Row(n - 1)
 		}
-		col.offsets.typedColumn.col.Append(prev + size)
+		col.offsets.col.Append(prev + size)
 		return nil
 	}
 
@@ -234,9 +234,9 @@ func (col *Map) AppendRow(v any) error {
 		}
 		var prev int64
 		if n := col.offsets.Rows(); n != 0 {
-			prev = col.offsets.typedColumn.col.Row(n - 1)
+			prev = col.offsets.col.Row(n - 1)
 		}
-		col.offsets.typedColumn.col.Append(prev + size)
+		col.offsets.col.Append(prev + size)
 		return nil
 	}
 
@@ -267,7 +267,7 @@ func (col *Map) Decode(reader *proto.Reader, rows int) error {
 		return err
 	}
 	if i := col.offsets.Rows(); i != 0 {
-		size := int(col.offsets.typedColumn.col.Row(i - 1))
+		size := int(col.offsets.col.Row(i - 1))
 		if err := col.keys.Decode(reader, size); err != nil {
 			return err
 		}
@@ -316,10 +316,10 @@ func (col *Map) row(n int) reflect.Value {
 		value = reflect.MakeMap(col.scanType)
 	)
 	if n != 0 {
-		prev = col.offsets.typedColumn.col.Row(n - 1)
+		prev = col.offsets.col.Row(n - 1)
 	}
 	var (
-		size = int(col.offsets.typedColumn.col.Row(n) - prev)
+		size = int(col.offsets.col.Row(n) - prev)
 		from = int(prev)
 	)
 	for next := 0; next < size; next++ {
@@ -344,10 +344,10 @@ func (col *Map) row(n int) reflect.Value {
 func (col *Map) orderedRow(n int) ([]any, []any) {
 	var prev int64
 	if n != 0 {
-		prev = col.offsets.typedColumn.col.Row(n - 1)
+		prev = col.offsets.col.Row(n - 1)
 	}
 	var (
-		size = int(col.offsets.typedColumn.col.Row(n) - prev)
+		size = int(col.offsets.col.Row(n) - prev)
 		from = int(prev)
 	)
 	keys := make([]any, size)

@@ -2,7 +2,6 @@ package column
 
 import (
 	"database/sql"
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -23,103 +22,129 @@ const (
 )
 
 type (
-	DateTime   = Column[time.Time, time.Time]
+	DateTime   = TypedColumn[time.Time, time.Time]
 	DateTime64 = DateTime64Column
 )
 
-func initDateTimeColumn(name string, t Type, location *time.Location) (*DateTime, error) {
-	typedCol, err := getDateTimeTypedColumn(t, location)
-	if err != nil {
-		return nil, err
-	}
-	return &DateTime{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initDateTime64Column(name string, t Type, location *time.Location) (*DateTime64, error) {
-	typedCol, err := getDateTime64TypedColumn(t, location)
-	if err != nil {
-		return nil, err
-	}
-	return &DateTime64{Column[time.Time, time.Time]{name: name, type_: t, typedColumn: typedCol}}, nil
-}
-
 // DateTime
-func getDateTimeTypedColumn(t Type, location *time.Location) (typedColumn[time.Time, time.Time], error) {
+func initDateTimeColumn(name string, t Type, location *time.Location) (*DateTime, error) {
 	if t != "DateTime" {
 		name := strings.TrimSuffix(strings.TrimPrefix(string(t), "DateTime('"), "')")
 
 		var err error
 		location, err = timezone.Load(name)
 		if err != nil {
-			return typedColumn[time.Time, time.Time]{}, err
+			return nil, err
 		}
 	}
 
-	return typedColumn[time.Time, time.Time]{
-		col: &proto.ColDateTime{Location: location},
-		hooks: []hooks.Hook[time.Time]{
-			hooks.DefaultHook[time.Time](types.FieldTypeIDTime, hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.DefaultHook(types.FieldTypeIDString, nil, dateTimeStringAppendFn),
-			hooks.DefaultHook(types.FieldTypeIDInt64, dateTimeInt64RowFn, dateTimeInt64AppendFn),
-			hooks.SQLNullHook[time.Time, sql.NullTime](types.FieldTypeIDTime, hooks.DefaultRowFn, hooks.DefaultAppendFn),
-			hooks.Hook[time.Time]{
-				AppendRowHook: func(col proto.ColumnOf[time.Time], value any) (bool, error) {
-					if s, ok := value.(fmt.Stringer); ok {
-						return true, dateTimeStringAppendFn(col, s.String())
-					}
-					return false, nil
-				},
-			},
+	return &DateTime{
+		name:   name,
+		chType: t,
+		col:    &proto.ColDateTime{Location: location},
+		scanHooks: []hooks.ScanHook[time.Time]{
+			hooks.DefaultScanHook[time.Time](hooks.DefaultRowFn),
+			hooks.DefaultScanHook[int64](dateTimeInt64RowFn),
+			hooks.SQLNullScanHook[time.Time, sql.NullTime](hooks.DefaultRowFn),
+			hooks.SQLScanHook[time.Time, time.Time](hooks.DefaultRowFn),
 		},
-		rowFn: hooks.DefaultRowFn[time.Time],
+		appendHooks: []hooks.AppendHook[time.Time]{
+			hooks.DefaultAppendHook[time.Time](hooks.DefaultAppendFn),
+			hooks.DefaultAppendHook[int64](dateTimeInt64AppendFn),
+			hooks.DefaultAppendHook[string](dateTimeStringAppendFn),
+			hooks.SQLNullAppendHook[time.Time, sql.NullTime](hooks.DefaultAppendFn),
+		},
+		appendRowHooks: []hooks.AppendRowHook[time.Time]{
+			hooks.DefaultAppendRowHook[time.Time](hooks.DefaultAppendRowFn),
+			hooks.DefaultAppendRowHook[int64](dateTimeInt64AppendRowFn),
+			hooks.DefaultAppendRowHook[string](dateTimeStringAppendRowFn),
+			hooks.SQLNullAppendRowHook[time.Time, sql.NullTime](hooks.DefaultAppendRowFn),
+			hooks.StringerAppendRowHook[time.Time](dateTimeStringAppendRowFn),
+		},
+		// typed
+		typedScanHooks: []hooks.TypedScanHook[time.Time]{
+			hooks.DefaultTypedScanHook[time.Time](types.FieldTypeIDTime, hooks.DefaultRowFn),
+			hooks.DefaultTypedScanHook[int64](types.FieldTypeIDInt64, dateTimeInt64RowFn),
+			hooks.SQLNullTypedScanHook[time.Time, time.Time](types.FieldTypeIDTime, hooks.DefaultRowFn),
+			hooks.SQLTypedScanHook[time.Time, time.Time](types.FieldTypeIDTime, hooks.DefaultRowFn),
+		},
+		typedAppendRowHooks: []hooks.TypedAppendRowHook[time.Time]{
+			hooks.DefaultTypedAppendRowHook[time.Time](types.FieldTypeIDTime, hooks.DefaultAppendRowFn),
+			hooks.DefaultTypedAppendRowHook[int64](types.FieldTypeIDInt64, dateTimeInt64AppendRowFn),
+			hooks.DefaultTypedAppendRowHook[string](types.FieldTypeIDString, dateTimeStringAppendRowFn),
+			hooks.SQLNullTypedAppendRowHook[time.Time, time.Time](types.FieldTypeIDTime, hooks.DefaultAppendRowFn),
+			hooks.StringerTypedAppendRowHook[time.Time](dateTimeStringAppendRowFn),
+		},
 	}, nil
 }
 
 // DateTime64
-func getDateTime64TypedColumn(t Type, location *time.Location) (typedColumn[time.Time, time.Time], error) {
+func initDateTime64Column(name string, t Type, location *time.Location) (*DateTime64, error) {
 	col := &proto.ColDateTime64{}
 	switch params := strings.Split(t.params(), ","); len(params) {
 	case 2:
 		precision, err := strconv.ParseInt(params[0], 10, 8)
 		if err != nil {
-			return typedColumn[time.Time, time.Time]{}, err
+			return nil, err
 		}
 		p := byte(precision)
 		col.WithPrecision(proto.Precision(p))
 		location, err = timezone.Load(params[1][2 : len(params[1])-1])
 		if err != nil {
-			return typedColumn[time.Time, time.Time]{}, err
+			return nil, err
 		}
 		col.WithLocation(location)
 	case 1:
 		precision, err := strconv.ParseInt(params[0], 10, 8)
 		if err != nil {
-			return typedColumn[time.Time, time.Time]{}, err
+			return nil, err
 		}
 		p := byte(precision)
 		col.WithPrecision(proto.Precision(p))
 		col.WithLocation(location)
 	default:
-		return typedColumn[time.Time, time.Time]{}, &UnsupportedColumnTypeError{t: t}
+		return nil, &UnsupportedColumnTypeError{t: t}
 	}
 
-	return typedColumn[time.Time, time.Time]{
-		col: col,
-		hooks: []hooks.Hook[time.Time]{
-			hooks.DefaultHook(types.FieldTypeIDTime, dateTime64RowFn(location), hooks.DefaultAppendFn),
-			hooks.DefaultHook(types.FieldTypeIDString, nil, dateTime64StringAppendFn),
-			hooks.DefaultHook(types.FieldTypeIDInt64, dateTime64Int64RowFn(location), dateTime64Int64AppendFn),
-			hooks.SQLNullHook[time.Time, sql.NullTime](types.FieldTypeIDTime, dateTime64RowFn(location), hooks.DefaultAppendFn),
-			hooks.Hook[time.Time]{
-				AppendRowHook: func(col proto.ColumnOf[time.Time], value any) (bool, error) {
-					if s, ok := value.(fmt.Stringer); ok {
-						return true, dateTime64StringAppendFn(col, s.String())
-					}
-					return false, nil
-				},
+	return &DateTime64{
+		TypedColumn: TypedColumn[time.Time, time.Time]{
+			name:   name,
+			chType: t,
+			col:    col,
+			scanHooks: []hooks.ScanHook[time.Time]{
+				hooks.DefaultScanHook[time.Time](dateTime64RowFn(location)),
+				hooks.DefaultScanHook[int64](dateTime64Int64RowFn(location)),
+				hooks.SQLNullScanHook[time.Time, sql.NullTime](dateTime64RowFn(location)),
+				hooks.SQLScanHook[time.Time, time.Time](dateTime64RowFn(location)),
+			},
+			appendHooks: []hooks.AppendHook[time.Time]{
+				hooks.DefaultAppendHook[time.Time](hooks.DefaultAppendFn),
+				hooks.DefaultAppendHook[int64](dateTime64Int64AppendFn),
+				hooks.DefaultAppendHook[string](dateTime64StringAppendFn),
+				hooks.SQLNullAppendHook[time.Time, sql.NullTime](hooks.DefaultAppendFn),
+			},
+			appendRowHooks: []hooks.AppendRowHook[time.Time]{
+				hooks.DefaultAppendRowHook[time.Time](hooks.DefaultAppendRowFn),
+				hooks.DefaultAppendRowHook[int64](dateTime64Int64AppendRowFn),
+				hooks.DefaultAppendRowHook[string](dateTime64StringAppendRowFn),
+				hooks.SQLNullAppendRowHook[time.Time, sql.NullTime](hooks.DefaultAppendRowFn),
+				hooks.StringerAppendRowHook[time.Time](dateTime64StringAppendRowFn),
+			},
+			// typed
+			typedScanHooks: []hooks.TypedScanHook[time.Time]{
+				hooks.DefaultTypedScanHook[time.Time](types.FieldTypeIDTime, dateTime64RowFn(location)),
+				hooks.DefaultTypedScanHook[int64](types.FieldTypeIDInt64, dateTime64Int64RowFn(location)),
+				hooks.SQLNullTypedScanHook[time.Time, time.Time](types.FieldTypeIDTime, dateTime64RowFn(location)),
+				hooks.SQLTypedScanHook[time.Time, time.Time](types.FieldTypeIDTime, dateTime64RowFn(location)),
+			},
+			typedAppendRowHooks: []hooks.TypedAppendRowHook[time.Time]{
+				hooks.DefaultTypedAppendRowHook[time.Time](types.FieldTypeIDTime, hooks.DefaultAppendRowFn),
+				hooks.DefaultTypedAppendRowHook[int64](types.FieldTypeIDInt64, dateTime64Int64AppendRowFn),
+				hooks.DefaultTypedAppendRowHook[string](types.FieldTypeIDString, dateTime64StringAppendRowFn),
+				hooks.SQLNullTypedAppendRowHook[time.Time, time.Time](types.FieldTypeIDTime, hooks.DefaultAppendRowFn),
+				hooks.StringerTypedAppendRowHook[time.Time](dateTime64StringAppendRowFn),
 			},
 		},
-		rowFn: dateTime64RowFn(location),
 	}, nil
 }
 
@@ -127,11 +152,11 @@ func getDateTime64TypedColumn(t Type, location *time.Location) (typedColumn[time
 
 // DateTime64Column is a wrapper for Column type that has Precision method.
 type DateTime64Column struct {
-	Column[time.Time, time.Time]
+	TypedColumn[time.Time, time.Time]
 }
 
 func (c *DateTime64Column) Precision() (int64, bool) {
-	colDateTime64 := c.typedColumn.col.(*proto.ColDateTime64)
+	colDateTime64 := c.TypedColumn.col.(*proto.ColDateTime64)
 	return int64(colDateTime64.Precision), colDateTime64.PrecisionSet
 }
 
@@ -180,6 +205,11 @@ func dateTimeInt64AppendFn(col proto.ColumnOf[time.Time], values ...int64) error
 	return nil
 }
 
+func dateTimeInt64AppendRowFn(col proto.ColumnOf[time.Time], value int64) error {
+	col.Append(time.Unix(value, 0))
+	return nil
+}
+
 func dateTimeStringAppendFn(col proto.ColumnOf[time.Time], values ...string) error {
 	for i := range values {
 		v, err := parseDateTime(values[i])
@@ -188,6 +218,15 @@ func dateTimeStringAppendFn(col proto.ColumnOf[time.Time], values ...string) err
 		}
 		col.Append(v)
 	}
+	return nil
+}
+
+func dateTimeStringAppendRowFn(col proto.ColumnOf[time.Time], value string) error {
+	v, err := parseDateTime(value)
+	if err != nil {
+		return err
+	}
+	col.Append(v)
 	return nil
 }
 
@@ -219,6 +258,11 @@ func dateTime64Int64AppendFn(col proto.ColumnOf[time.Time], values ...int64) err
 	return nil
 }
 
+func dateTime64Int64AppendRowFn(col proto.ColumnOf[time.Time], value int64) error {
+	col.Append(time.UnixMilli(value))
+	return nil
+}
+
 func dateTime64StringAppendFn(col proto.ColumnOf[time.Time], values ...string) error {
 	for i := range values {
 		v, err := parseDateTime64(values[i])
@@ -227,5 +271,14 @@ func dateTime64StringAppendFn(col proto.ColumnOf[time.Time], values ...string) e
 		}
 		col.Append(v)
 	}
+	return nil
+}
+
+func dateTime64StringAppendRowFn(col proto.ColumnOf[time.Time], value string) error {
+	v, err := parseDateTime64(value)
+	if err != nil {
+		return err
+	}
+	col.Append(v)
 	return nil
 }

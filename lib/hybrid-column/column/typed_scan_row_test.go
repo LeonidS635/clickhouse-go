@@ -688,7 +688,7 @@ func TestTypedScanRow(t *testing.T) {
 			switch tc.colType {
 			case "IntervalSecond":
 				intervalCol := col.(*Interval)
-				intervalCol.typedColumn.col.Append(tc.argToAppend.(int64))
+				intervalCol.col.Append(tc.argToAppend.(int64))
 			case "LowCardinality(String)":
 				lowCol := col.(*LowCardinality)
 				lowCol.key = keyUInt8

@@ -4,7 +4,6 @@ import (
 	"encoding"
 	"fmt"
 	"reflect"
-	"unsafe"
 
 	"github.com/ClickHouse/ch-go/proto"
 
@@ -13,15 +12,126 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/types"
 )
 
-type FixedString = Column[string, []byte]
+type FixedString = TypedColumn[string, []byte]
 
+// FixedString
 func initFixedStringColumn(name string, t Type) (*FixedString, error) {
-	typedCol, err := getFixedStringTypedColumn(t)
-	if err != nil {
+	var size int
+	if _, err := fmt.Sscanf(string(t), "FixedString(%d)", &size); err != nil {
 		return nil, err
 	}
-	return &FixedString{name: name, type_: t, typedColumn: typedCol}, nil
+
+	return &FixedString{
+		name:   name,
+		chType: t,
+		col:    &protoColFixedStringWrapper{size: size, ColFixedStr: &proto.ColFixedStr{Size: size}},
+		scanHooks: []hooks.ScanHook[[]byte]{
+			hooks.DefaultScanHook[[]byte](hooks.DefaultRowFn),
+			hooks.DefaultScanHook[string](fixedStringStringRowFn),
+			func(col proto.ColumnOf[[]byte], dest any, row int) (bool, error) {
+				// handle for *[n]byte
+				if destT := reflect.TypeOf(dest); destT.Kind() == reflect.Pointer &&
+					destT.Elem().Kind() == reflect.Array &&
+					destT.Elem().Elem() == reflect.TypeOf(byte(0)) {
+					destSize := destT.Elem().Len()
+					if destSize != size {
+						return true, &ColumnConverterError{
+							Op:   "ScanRow",
+							To:   fmt.Sprintf("%T", dest),
+							From: "FixedString",
+							Hint: fmt.Sprintf("invalid size %d, expect %d", destSize, size),
+						}
+					}
+					rv := reflect.ValueOf(dest).Elem()
+					reflect.Copy(rv, reflect.ValueOf(fixedStringStringRowFn(col, row)))
+
+					return true, nil
+				}
+				return false, nil
+			},
+			hooks.BinaryUnmarshalerScanHook[[]byte](hooks.DefaultRowFn),
+			hooks.SQLScanHook[string, []byte](fixedStringStringRowFn),
+		},
+		appendHooks: []hooks.AppendHook[[]byte]{
+			hooks.DefaultAppendHook[[]byte](fixedStringBytesSliceAppendFn(size)),
+			hooks.DefaultAppendHook[string](fixedStringStringAppendFn(size)),
+			func(col proto.ColumnOf[[]byte], values any) (bool, []uint8, error) {
+				// handle for [][n]byte
+				if valuesT := reflect.TypeOf(values); valuesT.Kind() == reflect.Slice && valuesT.Elem().Kind() == reflect.Array && valuesT.Elem().Elem() == reflect.TypeOf(byte(0)) {
+					rv := reflect.ValueOf(values)
+					for i := 0; i < rv.Len(); i++ {
+						e := rv.Index(i)
+						data := make([]byte, e.Len())
+						reflect.Copy(reflect.ValueOf(data), e)
+
+						if err := fixedStringAppendRowFnSafe(col, data); err != nil {
+							return true, nil, err
+						}
+					}
+					return true, make([]uint8, rv.Len()), nil
+				}
+				return false, nil, nil
+			},
+			func(col proto.ColumnOf[[]byte], values any) (bool, []uint8, error) {
+				if v, ok := values.(encoding.BinaryMarshaler); ok {
+					data, err := v.MarshalBinary()
+					if err != nil {
+						return true, nil, err
+					}
+					if err := fixedStringAppendRowFnSafe(col, data); err != nil {
+						return true, nil, err
+					}
+
+					var valueSize int
+					if size != 0 {
+						valueSize = len(data) / size
+					}
+					return true, make([]uint8, valueSize), nil
+				}
+				return false, nil, nil
+			},
+		},
+		appendRowHooks: []hooks.AppendRowHook[[]byte]{
+			hooks.DefaultAppendRowHook[[]byte](fixedStringBytesSliceAppendRowFn(size)),
+			hooks.DefaultAppendRowHook[string](fixedStringStringAppendRowFn(size)),
+			func(col proto.ColumnOf[[]byte], value any) (bool, error) {
+				// hanlde for [n]byte
+				if valueT := reflect.TypeOf(value); valueT.Kind() == reflect.Array && valueT.Elem() == reflect.TypeOf(byte(0)) {
+					if valueT.Len() != size {
+						return true, &ColumnConverterError{
+							Op:   "AppendRow",
+							To:   "FixedString",
+							From: fmt.Sprintf("%T", value),
+							Hint: fmt.Sprintf("invalid size %d, expect %d", valueT.Len(), size),
+						}
+					}
+
+					data := make([]byte, size)
+					reflect.Copy(reflect.ValueOf(data), reflect.ValueOf(value))
+					return true, fixedStringAppendRowFnSafe(col, data)
+				}
+				return false, nil
+			},
+			hooks.BinaryMarshalerAppendRowHook[[]byte](fixedStringBytesSliceAppendRowFn(size)),
+			hooks.StringerAppendRowHook[[]byte](fixedStringStringAppendRowFn(size)),
+		},
+		// typed
+		typedScanHooks: []hooks.TypedScanHook[[]byte]{
+			hooks.DefaultTypedScanHook[[]byte](types.FieldTypeIDSliceByte, hooks.DefaultRowFn),
+			hooks.DefaultTypedScanHook[string](types.FieldTypeIDString, fixedStringStringRowFn),
+			hooks.BinaryUnmarshalerTypedScanHook[[]byte](hooks.DefaultRowFn),
+			hooks.SQLTypedScanHook[string, []byte](types.FieldTypeIDString, fixedStringStringRowFn),
+		},
+		typedAppendRowHooks: []hooks.TypedAppendRowHook[[]byte]{
+			hooks.DefaultTypedAppendRowHook[[]byte](types.FieldTypeIDSliceByte, fixedStringBytesSliceAppendRowFn(size)),
+			hooks.DefaultTypedAppendRowHook[string](types.FieldTypeIDString, fixedStringStringAppendRowFn(size)),
+			hooks.BinaryMarshalerTypedAppendRowHook[[]byte](fixedStringBytesSliceAppendRowFn(size)),
+			hooks.StringerTypedAppendRowHook[[]byte](fixedStringStringAppendRowFn(size)),
+		},
+	}, nil
 }
+
+// ==== protoColFixedStringWrapper ====
 
 type protoColFixedStringWrapper struct {
 	size int
@@ -35,141 +145,6 @@ func (c *protoColFixedStringWrapper) Append(value []byte) {
 		value = make([]byte, c.size)
 	}
 	c.ColFixedStr.Append(value)
-}
-
-// FixedString
-func getFixedStringTypedColumn(t Type) (typedColumn[string, []byte], error) {
-	var size int
-	if _, err := fmt.Sscanf(string(t), "FixedString(%d)", &size); err != nil {
-		return typedColumn[string, []byte]{}, err
-	}
-
-	return typedColumn[string, []byte]{
-		col: &protoColFixedStringWrapper{size: size, ColFixedStr: &proto.ColFixedStr{Size: size}},
-		hooks: []hooks.Hook[[]byte]{
-			hooks.DefaultHook(types.FieldTypeIDSliceByte, hooks.DefaultRowFn, fixedStringBytesSliceAppendFn(size)),
-			hooks.DefaultHook(types.FieldTypeIDString, fixedStringStringRowFn, fixedStringStringAppendFn(size)),
-			{
-				ScanHook: func(col proto.ColumnOf[[]byte], dest any, row int) (bool, error) {
-					// handle for *[n]byte
-					if destT := reflect.TypeOf(dest); destT.Kind() == reflect.Pointer &&
-						destT.Elem().Kind() == reflect.Array &&
-						destT.Elem().Elem() == reflect.TypeOf(byte(0)) {
-						destSize := destT.Elem().Len()
-						if destSize != size {
-							return true, &ColumnConverterError{
-								Op:   "ScanRow",
-								To:   fmt.Sprintf("%T", dest),
-								From: "FixedString",
-								Hint: fmt.Sprintf("invalid size %d, expect %d", destSize, size),
-							}
-						}
-						rv := reflect.ValueOf(dest).Elem()
-						reflect.Copy(rv, reflect.ValueOf(fixedStringStringRowFn(col, row)))
-
-						return true, nil
-					}
-					return false, nil
-				},
-				AppendHook: func(col proto.ColumnOf[[]byte], values any) (bool, []uint8, error) {
-					// handle for [][n]byte
-					if valuesT := reflect.TypeOf(values); valuesT.Kind() == reflect.Slice && valuesT.Elem().Kind() == reflect.Array && valuesT.Elem().Elem() == reflect.TypeOf(byte(0)) {
-						rv := reflect.ValueOf(values)
-						for i := 0; i < rv.Len(); i++ {
-							e := rv.Index(i)
-							data := make([]byte, e.Len())
-							reflect.Copy(reflect.ValueOf(data), e)
-
-							if err := fixedStringAppendRowFnSafe(col, data); err != nil {
-								return true, nil, err
-							}
-						}
-						return true, make([]uint8, rv.Len()), nil
-					}
-					return false, nil, nil
-				},
-				AppendRowHook: func(col proto.ColumnOf[[]byte], value any) (bool, error) {
-					// hanlde for [n]byte
-					if valueT := reflect.TypeOf(value); valueT.Kind() == reflect.Array && valueT.Elem() == reflect.TypeOf(byte(0)) {
-						if valueT.Len() != size {
-							return true, &ColumnConverterError{
-								Op:   "AppendRow",
-								To:   "FixedString",
-								From: fmt.Sprintf("%T", value),
-								Hint: fmt.Sprintf("invalid size %d, expect %d", valueT.Len(), size),
-							}
-						}
-
-						data := make([]byte, size)
-						reflect.Copy(reflect.ValueOf(data), reflect.ValueOf(value))
-						return true, fixedStringAppendRowFnSafe(col, data)
-					}
-					return false, nil
-				},
-			},
-			{
-				ScanHook: func(col proto.ColumnOf[[]byte], dest any, row int) (bool, error) {
-					if d, ok := dest.(encoding.BinaryUnmarshaler); ok {
-						return true, d.UnmarshalBinary(hooks.DefaultRowFn(col, row))
-					}
-					return false, nil
-				},
-				AppendHook: func(col proto.ColumnOf[[]byte], values any) (bool, []uint8, error) {
-					if v, ok := values.(encoding.BinaryMarshaler); ok {
-						data, err := v.MarshalBinary()
-						if err != nil {
-							return true, nil, err
-						}
-						if err := fixedStringAppendRowFnSafe(col, data); err != nil {
-							return true, nil, err
-						}
-
-						var valueSize int
-						if size != 0 {
-							valueSize = len(data) / size
-						}
-						return true, make([]uint8, valueSize), nil
-					}
-					return false, nil, nil
-				},
-				AppendRowHook: func(col proto.ColumnOf[[]byte], value any) (bool, error) {
-					if v, ok := value.(encoding.BinaryMarshaler); ok {
-						data, err := v.MarshalBinary()
-						if err != nil {
-							return true, err
-						}
-						return true, fixedStringAppendRowFnSafe(col, data)
-					} else if s, ok := v.(fmt.Stringer); ok {
-						return true, fixedStringStringAppendFn(size)(col, s.String())
-					}
-					return false, nil
-				},
-				TypedScanHook: func(col proto.ColumnOf[[]byte], dest unsafe.Pointer, destTypeID uint8, row int) (bool, error) {
-					if destTypeID == types.FieldTypeIDBinaryUnmarshaler {
-						(*(*encoding.BinaryUnmarshaler)(dest)).UnmarshalBinary(hooks.DefaultRowFn(col, row))
-						return true, nil
-					}
-					return false, nil
-				},
-				TypedAppendRowHook: func(col proto.ColumnOf[[]byte], value unsafe.Pointer, valueTypeID uint8) (bool, error) {
-					switch valueTypeID {
-					case types.FieldTypeIDBinaryMarshaler:
-						(*(*encoding.BinaryUnmarshaler)(value)).UnmarshalBinary(*(*[]byte)(value))
-						data, err := (*(*encoding.BinaryMarshaler)(value)).MarshalBinary()
-						if err != nil {
-							return true, err
-						}
-						return true, fixedStringAppendRowFnSafe(col, data)
-					case types.FieldTypeIDStringer:
-						return true, fixedStringStringAppendFn(size)(col, (*(*fmt.Stringer)(value)).String())
-					default:
-						return false, nil
-					}
-				},
-			},
-		},
-		rowFn: fixedStringStringRowFn,
-	}, nil
 }
 
 // ==== FixedString row fn ============
@@ -224,6 +199,17 @@ func fixedStringBytesSliceAppendFn(size int) func(col proto.ColumnOf[[]byte], va
 	}
 }
 
+func fixedStringBytesSliceAppendRowFn(size int) func(col proto.ColumnOf[[]byte], value []byte) error {
+	return func(col proto.ColumnOf[[]byte], value []byte) error {
+		if n := len(value); n == 0 {
+			return fixedStringAppendRowFnSafe(col, nil)
+		} else if n >= size {
+			return fixedStringAppendRowFnSafe(col, value[0:size])
+		}
+		return fixedStringAppendRowFnSafe(col, value)
+	}
+}
+
 func fixedStringStringAppendFn(size int) func(col proto.ColumnOf[[]byte], values ...string) error {
 	return func(col proto.ColumnOf[[]byte], values ...string) error {
 		for _, v := range values {
@@ -238,5 +224,14 @@ func fixedStringStringAppendFn(size int) func(col proto.ColumnOf[[]byte], values
 			}
 		}
 		return nil
+	}
+}
+
+func fixedStringStringAppendRowFn(size int) func(col proto.ColumnOf[[]byte], value string) error {
+	return func(col proto.ColumnOf[[]byte], value string) error {
+		if value == "" {
+			return fixedStringAppendRowFnSafe(col, nil)
+		}
+		return fixedStringAppendRowFnSafe(col, binary.Str2Bytes(value, size))
 	}
 }

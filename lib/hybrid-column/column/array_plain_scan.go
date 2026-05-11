@@ -64,9 +64,9 @@ func (col *Array) setPlainArrayFastPath() {
 
 func (col *Array) flatOffsetRange(row int) (start, end uint64) {
 	off := col.offsets[0]
-	end = off.values.typedColumn.col.Row(row)
+	end = off.values.col.Row(row)
 	if row > 0 {
-		start = off.values.typedColumn.col.Row(row - 1)
+		start = off.values.col.Row(row - 1)
 	}
 	return start, end
 }

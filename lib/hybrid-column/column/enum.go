@@ -18,31 +18,15 @@ const (
 )
 
 type (
-	Enum8  = Column[string, proto.Enum8]
-	Enum16 = Column[string, proto.Enum16]
+	Enum8  = TypedColumn[string, proto.Enum8]
+	Enum16 = TypedColumn[string, proto.Enum16]
 )
 
-func initEnum8Column(name string, t Type) (*Enum8, error) {
-	typedCol, err := getEnum8TypedColumn(t)
-	if err != nil {
-		return nil, err
-	}
-	return &Enum8{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
-func initEnum16Column(name string, t Type) (*Enum16, error) {
-	typedCol, err := getEnum16TypedColumn(t)
-	if err != nil {
-		return nil, err
-	}
-	return &Enum16{name: name, type_: t, typedColumn: typedCol}, nil
-}
-
 // Enum8
-func getEnum8TypedColumn(t Type) (typedColumn[string, proto.Enum8], error) {
+func initEnum8Column(name string, t Type) (*Enum8, error) {
 	_, values, indexes, valid := extractEnumNamedValues(t)
 	if !valid {
-		return typedColumn[string, proto.Enum8]{}, &Error{
+		return nil, &Error{
 			ColumnType: string(t),
 			Err:        errors.New("invalid Enum"),
 		}
@@ -60,30 +44,44 @@ func getEnum8TypedColumn(t Type) (typedColumn[string, proto.Enum8], error) {
 		enumValuesBitset[uint8(idx)>>6] |= 1 << (idx & 63)
 	}
 
-	return typedColumn[string, proto.Enum8]{
-		col: &proto.ColEnum8{},
-		hooks: []hooks.Hook[proto.Enum8]{
-			hooks.DefaultHook(types.FieldTypeIDString, enumRowFn(valueByNumber), enumAppendFn(t, numberByValue)),
-			hooks.DefaultHook(types.FieldTypeIDInt8, nil, enum8IntAppendFn[int8](t, enumValuesBitset)),
-			hooks.DefaultHook(types.FieldTypeIDInt, nil, enum8IntAppendFn[int](t, enumValuesBitset)),
-			hooks.Hook[proto.Enum8]{
-				AppendRowHook: func(col proto.ColumnOf[proto.Enum8], value any) (bool, error) {
-					if s, ok := value.(fmt.Stringer); ok {
-						return true, enumAppendFn(t, numberByValue)(col, s.String())
-					}
-					return false, nil
-				},
-			},
+	return &Enum8{
+		name:   name,
+		chType: t,
+		col:    &proto.ColEnum8{},
+		scanHooks: []hooks.ScanHook[proto.Enum8]{
+			hooks.DefaultScanHook[string](enumRowFn(valueByNumber)),
+			hooks.SQLScanHook[string, proto.Enum8](enumRowFn(valueByNumber)),
 		},
-		rowFn: enumRowFn(valueByNumber),
+		appendHooks: []hooks.AppendHook[proto.Enum8]{
+			hooks.DefaultAppendHook[string](enumAppendFn(t, numberByValue)),
+			hooks.DefaultAppendHook[int8](enum8IntAppendFn[int8](t, enumValuesBitset)),
+			hooks.DefaultAppendHook[int](enum8IntAppendFn[int](t, enumValuesBitset)),
+		},
+		appendRowHooks: []hooks.AppendRowHook[proto.Enum8]{
+			hooks.DefaultAppendRowHook[string](enumAppendRowFn(t, numberByValue)),
+			hooks.DefaultAppendRowHook[int8](enum8IntAppendRowFn[int8](t, enumValuesBitset)),
+			hooks.DefaultAppendRowHook[int](enum8IntAppendRowFn[int](t, enumValuesBitset)),
+			hooks.StringerAppendRowHook[proto.Enum8](enumAppendRowFn(t, numberByValue)),
+		},
+		// typed
+		typedScanHooks: []hooks.TypedScanHook[proto.Enum8]{
+			hooks.DefaultTypedScanHook[string](types.FieldTypeIDString, enumRowFn(valueByNumber)),
+			hooks.SQLTypedScanHook[string, proto.Enum8](types.FieldTypeIDString, enumRowFn(valueByNumber)),
+		},
+		typedAppendRowHooks: []hooks.TypedAppendRowHook[proto.Enum8]{
+			hooks.DefaultTypedAppendRowHook[string](types.FieldTypeIDString, enumAppendRowFn(t, numberByValue)),
+			hooks.DefaultTypedAppendRowHook[int8](types.FieldTypeIDInt8, enum8IntAppendRowFn[int8](t, enumValuesBitset)),
+			hooks.DefaultTypedAppendRowHook[int](types.FieldTypeIDInt, enum8IntAppendRowFn[int](t, enumValuesBitset)),
+			hooks.StringerTypedAppendRowHook[proto.Enum8](enumAppendRowFn(t, numberByValue)),
+		},
 	}, nil
 }
 
 // Enum16
-func getEnum16TypedColumn(t Type) (typedColumn[string, proto.Enum16], error) {
+func initEnum16Column(name string, t Type) (*Enum16, error) {
 	_, values, indexes, valid := extractEnumNamedValues(t)
 	if !valid {
-		return typedColumn[string, proto.Enum16]{}, &Error{
+		return nil, &Error{
 			ColumnType: string(t),
 			Err:        errors.New("invalid Enum"),
 		}
@@ -109,22 +107,36 @@ func getEnum16TypedColumn(t Type) (typedColumn[string, proto.Enum16], error) {
 
 	continuous := (maxEnum-minEnum)+1 == int16(len(valueByNumber))
 
-	return typedColumn[string, proto.Enum16]{
-		col: &proto.ColEnum16{},
-		hooks: []hooks.Hook[proto.Enum16]{
-			hooks.DefaultHook(types.FieldTypeIDString, enumRowFn(valueByNumber), enumAppendFn(t, numberByValue)),
-			hooks.DefaultHook(types.FieldTypeIDInt16, nil, enum16Int16AppendFn(t, valueByNumber, minEnum, maxEnum, continuous)),
-			hooks.DefaultHook(types.FieldTypeIDInt, nil, enum16IntAppendFn(t, valueByNumber)),
-			hooks.Hook[proto.Enum16]{
-				AppendRowHook: func(col proto.ColumnOf[proto.Enum16], value any) (bool, error) {
-					if s, ok := value.(fmt.Stringer); ok {
-						return true, enumAppendFn(t, numberByValue)(col, s.String())
-					}
-					return false, nil
-				},
-			},
+	return &Enum16{
+		name:   name,
+		chType: t,
+		col:    &proto.ColEnum16{},
+		scanHooks: []hooks.ScanHook[proto.Enum16]{
+			hooks.DefaultScanHook[string](enumRowFn(valueByNumber)),
+			hooks.SQLScanHook[string, proto.Enum16](enumRowFn(valueByNumber)),
 		},
-		rowFn: enumRowFn(valueByNumber),
+		appendHooks: []hooks.AppendHook[proto.Enum16]{
+			hooks.DefaultAppendHook[string](enumAppendFn(t, numberByValue)),
+			hooks.DefaultAppendHook[int16](enum16Int16AppendFn(t, valueByNumber, minEnum, maxEnum, continuous)),
+			hooks.DefaultAppendHook[int](enum16IntAppendFn(t, valueByNumber)),
+		},
+		appendRowHooks: []hooks.AppendRowHook[proto.Enum16]{
+			hooks.DefaultAppendRowHook[string](enumAppendRowFn(t, numberByValue)),
+			hooks.DefaultAppendRowHook[int16](enum16Int16AppendRowFn(t, valueByNumber, minEnum, maxEnum, continuous)),
+			hooks.DefaultAppendRowHook[int](enum16IntAppendRowFn(t, valueByNumber)),
+			hooks.StringerAppendRowHook[proto.Enum16](enumAppendRowFn(t, numberByValue)),
+		},
+		// typed
+		typedScanHooks: []hooks.TypedScanHook[proto.Enum16]{
+			hooks.DefaultTypedScanHook[string](types.FieldTypeIDString, enumRowFn(valueByNumber)),
+			hooks.SQLTypedScanHook[string, proto.Enum16](types.FieldTypeIDString, enumRowFn(valueByNumber)),
+		},
+		typedAppendRowHooks: []hooks.TypedAppendRowHook[proto.Enum16]{
+			hooks.DefaultTypedAppendRowHook[string](types.FieldTypeIDString, enumAppendRowFn(t, numberByValue)),
+			hooks.DefaultTypedAppendRowHook[int16](types.FieldTypeIDInt16, enum16Int16AppendRowFn(t, valueByNumber, minEnum, maxEnum, continuous)),
+			hooks.DefaultTypedAppendRowHook[int](types.FieldTypeIDInt, enum16IntAppendRowFn(t, valueByNumber)),
+			hooks.StringerTypedAppendRowHook[proto.Enum16](enumAppendRowFn(t, numberByValue)),
+		},
 	}, nil
 }
 
@@ -140,6 +152,7 @@ func enumRowFn[T proto.Enum8 | proto.Enum16](valueByNumber map[T]string) func(co
 
 func enumAppendFn[T proto.Enum8 | proto.Enum16](t Type, numberByValue map[string]T) func(col proto.ColumnOf[T], values ...string) error {
 	return func(col proto.ColumnOf[T], values ...string) error {
+		numbers := make([]T, len(values))
 		for i := range values {
 			val, ok := numberByValue[values[i]]
 			if !ok {
@@ -148,29 +161,60 @@ func enumAppendFn[T proto.Enum8 | proto.Enum16](t Type, numberByValue map[string
 					ColumnType: string(t),
 				}
 			}
-			col.Append(val)
+			numbers[i] = val
 		}
+		col.AppendArr(numbers)
+		return nil
+	}
+}
+
+func enumAppendRowFn[T proto.Enum8 | proto.Enum16](t Type, numberByValue map[string]T) func(col proto.ColumnOf[T], value string) error {
+	return func(col proto.ColumnOf[T], value string) error {
+		val, ok := numberByValue[value]
+		if !ok {
+			return &Error{
+				Err:        fmt.Errorf("unknown element %q", value),
+				ColumnType: string(t),
+			}
+		}
+		col.Append(val)
 		return nil
 	}
 }
 
 func enum8IntAppendFn[T int | int8](t Type, enumValuesBitset [4]uint64) func(col proto.ColumnOf[proto.Enum8], values ...T) error {
 	return func(col proto.ColumnOf[proto.Enum8], values ...T) error {
-		for _, v := range values {
+		numbers := make([]proto.Enum8, len(values))
+		for i, v := range values {
 			if enumValuesBitset[uint8(v)>>6]&(1<<(v&63)) == 0 {
 				return &Error{
 					Err:        fmt.Errorf("unknown element %v", v),
 					ColumnType: string(t),
 				}
 			}
-			col.Append(proto.Enum8(v))
+			numbers[i] = proto.Enum8(v)
 		}
+		col.AppendArr(numbers)
+		return nil
+	}
+}
+
+func enum8IntAppendRowFn[T int | int8](t Type, enumValuesBitset [4]uint64) func(col proto.ColumnOf[proto.Enum8], value T) error {
+	return func(col proto.ColumnOf[proto.Enum8], value T) error {
+		if enumValuesBitset[uint8(value)>>6]&(1<<(value&63)) == 0 {
+			return &Error{
+				Err:        fmt.Errorf("unknown element %v", value),
+				ColumnType: string(t),
+			}
+		}
+		col.Append(proto.Enum8(value))
 		return nil
 	}
 }
 
 func enum16IntAppendFn(t Type, valuesByNumber map[proto.Enum16]string) func(col proto.ColumnOf[proto.Enum16], values ...int) error {
 	return func(col proto.ColumnOf[proto.Enum16], values ...int) error {
+		numbers := make([]proto.Enum16, len(values))
 		for i := range values {
 			v := proto.Enum16(values[i])
 			if _, ok := valuesByNumber[v]; !ok {
@@ -179,8 +223,23 @@ func enum16IntAppendFn(t Type, valuesByNumber map[proto.Enum16]string) func(col 
 					ColumnType: string(t),
 				}
 			}
-			col.Append(v)
+			numbers[i] = v
 		}
+		col.AppendArr(numbers)
+		return nil
+	}
+}
+
+func enum16IntAppendRowFn(t Type, valuesByNumber map[proto.Enum16]string) func(col proto.ColumnOf[proto.Enum16], value int) error {
+	return func(col proto.ColumnOf[proto.Enum16], value int) error {
+		v := proto.Enum16(value)
+		if _, ok := valuesByNumber[v]; !ok {
+			return &Error{
+				Err:        fmt.Errorf("unknown element %v", value),
+				ColumnType: string(t),
+			}
+		}
+		col.Append(v)
 		return nil
 	}
 }
@@ -193,6 +252,17 @@ func enum16Int16AppendFn(t Type, valuesByNumber map[proto.Enum16]string, minEnum
 			} else {
 				return enum16IntAppendFn(t, valuesByNumber)(col, int(v))
 			}
+		}
+		return nil
+	}
+}
+
+func enum16Int16AppendRowFn(t Type, valuesByNumber map[proto.Enum16]string, minEnum, maxEnum int16, continuous bool) func(col proto.ColumnOf[proto.Enum16], value int16) error {
+	return func(col proto.ColumnOf[proto.Enum16], value int16) error {
+		if continuous && value >= minEnum && value <= maxEnum {
+			col.Append(proto.Enum16(value))
+		} else {
+			return enum16IntAppendFn(t, valuesByNumber)(col, int(value))
 		}
 		return nil
 	}

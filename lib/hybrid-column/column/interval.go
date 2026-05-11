@@ -10,31 +10,35 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2/lib/hybrid-column/types"
 )
 
-type Interval = Column[string, int64]
-
-func initIntervalColumn(name string, t Type) (*Interval, error) {
-	typedCol, err := getIntervalTypedColumn(t)
-	if err != nil {
-		return nil, err
-	}
-	return &Interval{name: name, type_: t, typedColumn: typedCol}, nil
-}
+type Interval = TypedColumn[string, int64]
 
 // Interval
-func getIntervalTypedColumn(t Type) (typedColumn[string, int64], error) {
+func initIntervalColumn(name string, t Type) (*Interval, error) {
 	switch t {
 	case "IntervalNanosecond", "IntervalMicrosecond", "IntervalMillisecond", "IntervalSecond", "IntervalMinute", "IntervalHour", "IntervalDay", "IntervalWeek", "IntervalMonth", "IntervalQuarter", "IntervalYear":
-		return typedColumn[string, int64]{
-			col: &proto.ColInt64{},
-			hooks: []hooks.Hook[int64]{
-				hooks.DefaultHook(types.FieldTypeIDString, intervalRowFn(t), intervalAppendFn),
+		return &Interval{
+			name:   name,
+			chType: t,
+			col:    &proto.ColInt64{},
+			scanHooks: []hooks.ScanHook[int64]{
+				hooks.DefaultScanHook[string](intervalRowFn(t)),
 			},
-			rowFn: intervalRowFn(t),
+			appendHooks: []hooks.AppendHook[int64]{
+				hooks.DefaultAppendHook[string](intervalAppendFn),
+			},
+			appendRowHooks: []hooks.AppendRowHook[int64]{
+				hooks.DefaultAppendRowHook[string](intervalAppendRowFn),
+			},
+			// typed
+			typedScanHooks: []hooks.TypedScanHook[int64]{
+				hooks.DefaultTypedScanHook[string](types.FieldTypeIDString, intervalRowFn(t)),
+			},
+			typedAppendRowHooks: []hooks.TypedAppendRowHook[int64]{
+				hooks.DefaultTypedAppendRowHook[string](types.FieldTypeIDString, intervalAppendRowFn),
+			},
 		}, nil
 	}
-	return typedColumn[string, int64]{}, &UnsupportedColumnTypeError{
-		t: t,
-	}
+	return nil, &UnsupportedColumnTypeError{t: t}
 }
 
 // ==== Interval row fn ===============
@@ -54,6 +58,13 @@ func intervalRowFn(t Type) func(col proto.ColumnOf[int64], row int) string {
 // ==== Interval append fn ============
 
 func intervalAppendFn(_ proto.ColumnOf[int64], _ ...string) error {
+	return &Error{
+		ColumnType: "Interval",
+		Err:        errors.New("data type values can't be stored in tables"),
+	}
+}
+
+func intervalAppendRowFn(col proto.ColumnOf[int64], value string) error {
 	return &Error{
 		ColumnType: "Interval",
 		Err:        errors.New("data type values can't be stored in tables"),
