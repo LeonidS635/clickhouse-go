@@ -2,89 +2,449 @@ goos: linux
 goarch: amd64
 pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
 cpu: AMD Ryzen 7 5800H with Radeon Graphics         
-BenchmarkWrite/simple-16         	       1	6637800791 ns/op	7724742808 B/op	180000843 allocs/op
-BenchmarkWrite/simple-ptr-16     	       1	5342355978 ns/op	6844731704 B/op	130000831 allocs/op
-BenchmarkWrite/simple-ptr-without-array-16         	       1	2429850573 ns/op	5540697080 B/op	40000690 allocs/op
+BenchmarkWrite/simple-16         	       1	4887068797 ns/op	7084746824 B/op	60000985 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3277771785 ns/op	6204728992 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2102089691 ns/op	5060700440 B/op	10000816 allocs/op
 PASS
-ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	14.692s
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.588s
 goos: linux
 goarch: amd64
 pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
 cpu: AMD Ryzen 7 5800H with Radeon Graphics         
-BenchmarkWrite/simple-16         	       1	6688124424 ns/op	7724742952 B/op	180000843 allocs/op
-BenchmarkWrite/simple-ptr-16     	       1	5160278842 ns/op	6844726024 B/op	130000824 allocs/op
-BenchmarkWrite/simple-ptr-without-array-16         	       1	2547153171 ns/op	5540702896 B/op	40000696 allocs/op
+BenchmarkWrite/simple-16         	       1	4890680622 ns/op	7084751824 B/op	60000983 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3295051532 ns/op	6204729056 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2032697551 ns/op	5060701776 B/op	10000818 allocs/op
 PASS
-ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	14.676s
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.548s
 goos: linux
 goarch: amd64
 pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
 cpu: AMD Ryzen 7 5800H with Radeon Graphics         
-BenchmarkWrite/simple-16         	       1	6518138819 ns/op	7724737424 B/op	180000838 allocs/op
-BenchmarkWrite/simple-ptr-16     	       1	5490534997 ns/op	6844731560 B/op	130000832 allocs/op
-BenchmarkWrite/simple-ptr-without-array-16         	       1	2602767624 ns/op	5540696744 B/op	40000689 allocs/op
+BenchmarkWrite/simple-16         	       1	4877244281 ns/op	7084751720 B/op	60000985 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3228762335 ns/op	6204729360 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2027804613 ns/op	5060700360 B/op	10000814 allocs/op
 PASS
-ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	14.866s
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.443s
 goos: linux
 goarch: amd64
 pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
 cpu: AMD Ryzen 7 5800H with Radeon Graphics         
-BenchmarkWrite/simple-16         	       1	6522924256 ns/op	7724742728 B/op	180000841 allocs/op
-BenchmarkWrite/simple-ptr-16     	       1	5454497684 ns/op	6844725384 B/op	130000821 allocs/op
-BenchmarkWrite/simple-ptr-without-array-16         	       1	2332926982 ns/op	5540698152 B/op	40000694 allocs/op
+BenchmarkWrite/simple-16         	       1	4826781025 ns/op	7084746000 B/op	60000977 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3249720536 ns/op	6204729632 B/op	10000964 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2060239011 ns/op	5060700680 B/op	10000816 allocs/op
 PASS
-ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	14.576s
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.466s
 goos: linux
 goarch: amd64
 pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
 cpu: AMD Ryzen 7 5800H with Radeon Graphics         
-BenchmarkWrite/simple-16         	       1	6542048928 ns/op	7724737432 B/op	180000842 allocs/op
-BenchmarkWrite/simple-ptr-16     	       1	5316371199 ns/op	6844730072 B/op	130000826 allocs/op
-BenchmarkWrite/simple-ptr-without-array-16         	       1	2662336517 ns/op	5540696328 B/op	40000689 allocs/op
+BenchmarkWrite/simple-16         	       1	4762400036 ns/op	7084741016 B/op	60000974 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3350267190 ns/op	6204729328 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1826495348 ns/op	5060705080 B/op	10000820 allocs/op
 PASS
-ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	14.789s
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.265s
 goos: linux
 goarch: amd64
 pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
 cpu: AMD Ryzen 7 5800H with Radeon Graphics         
-BenchmarkWrite/simple-16         	       1	6581664393 ns/op	7724742088 B/op	180000842 allocs/op
-BenchmarkWrite/simple-ptr-16     	       1	5306400533 ns/op	6844725056 B/op	130000821 allocs/op
-BenchmarkWrite/simple-ptr-without-array-16         	       1	2710483709 ns/op	5540696440 B/op	40000690 allocs/op
+BenchmarkWrite/simple-16         	       1	4829958428 ns/op	7084746256 B/op	60000977 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3243216573 ns/op	6204729600 B/op	10000962 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2151077184 ns/op	5060699848 B/op	10000816 allocs/op
 PASS
-ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	14.877s
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.572s
 goos: linux
 goarch: amd64
 pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
 cpu: AMD Ryzen 7 5800H with Radeon Graphics         
-BenchmarkWrite/simple-16         	       1	6673452317 ns/op	7724742304 B/op	180000844 allocs/op
-BenchmarkWrite/simple-ptr-16     	       1	5437826127 ns/op	6844731128 B/op	130000829 allocs/op
-BenchmarkWrite/simple-ptr-without-array-16         	       1	2289452001 ns/op	5540696584 B/op	40000691 allocs/op
+BenchmarkWrite/simple-16         	       1	4974348578 ns/op	7084752000 B/op	60000987 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3162819046 ns/op	6204729584 B/op	10000961 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2013918194 ns/op	5060699688 B/op	10000814 allocs/op
 PASS
-ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	14.665s
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.479s
 goos: linux
 goarch: amd64
 pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
 cpu: AMD Ryzen 7 5800H with Radeon Graphics         
-BenchmarkWrite/simple-16         	       1	6534413800 ns/op	7724736584 B/op	180000835 allocs/op
-BenchmarkWrite/simple-ptr-16     	       1	5370413351 ns/op	6844730856 B/op	130000827 allocs/op
-BenchmarkWrite/simple-ptr-without-array-16         	       1	2609326768 ns/op	5540698264 B/op	40000693 allocs/op
+BenchmarkWrite/simple-16         	       1	4931867775 ns/op	7084746352 B/op	60000978 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3277570332 ns/op	6204728976 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1754683630 ns/op	5060700744 B/op	10000816 allocs/op
 PASS
-ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	14.795s
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.267s
 goos: linux
 goarch: amd64
 pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
 cpu: AMD Ryzen 7 5800H with Radeon Graphics         
-BenchmarkWrite/simple-16         	       1	6633144711 ns/op	7724743400 B/op	180000848 allocs/op
-BenchmarkWrite/simple-ptr-16     	       1	5561720190 ns/op	6844730840 B/op	130000833 allocs/op
-BenchmarkWrite/simple-ptr-without-array-16         	       1	2701018867 ns/op	5540697656 B/op	40000691 allocs/op
+BenchmarkWrite/simple-16         	       1	4918203815 ns/op	7084745392 B/op	60000975 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3213295125 ns/op	6204729680 B/op	10000962 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2070020635 ns/op	5060700376 B/op	10000815 allocs/op
 PASS
-ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	15.173s
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.517s
 goos: linux
 goarch: amd64
 pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
 cpu: AMD Ryzen 7 5800H with Radeon Graphics         
-BenchmarkWrite/simple-16         	       1	6521928735 ns/op	7724736664 B/op	180000836 allocs/op
-BenchmarkWrite/simple-ptr-16     	       1	5314247926 ns/op	6844725096 B/op	130000821 allocs/op
-BenchmarkWrite/simple-ptr-without-array-16         	       1	2407610965 ns/op	5540697752 B/op	40000693 allocs/op
+BenchmarkWrite/simple-16         	       1	4844023636 ns/op	7084752464 B/op	60000986 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3073087929 ns/op	6204734960 B/op	10000967 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2005751782 ns/op	5060700264 B/op	10000813 allocs/op
 PASS
-ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	14.509s
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.238s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4851742039 ns/op	7084752088 B/op	60000987 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3243406559 ns/op	6204729424 B/op	10000961 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2034194347 ns/op	5060700144 B/op	10000812 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.435s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4875812438 ns/op	7084747000 B/op	60000981 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3293823396 ns/op	6204728696 B/op	10000955 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1945271758 ns/op	5060700088 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.422s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4965484859 ns/op	7084751760 B/op	60000982 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3198228495 ns/op	6204728672 B/op	10000959 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2062002136 ns/op	5060700240 B/op	10000813 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.533s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4810944741 ns/op	7084752840 B/op	60000991 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3296659650 ns/op	6204728808 B/op	10000957 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2189663370 ns/op	5060700808 B/op	10000818 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.641s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4861274289 ns/op	7084751648 B/op	60000981 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3251624094 ns/op	6204728944 B/op	10000959 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2100855170 ns/op	5060700608 B/op	10000814 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.547s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4937966214 ns/op	7084752088 B/op	60000987 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3226773780 ns/op	6204729360 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1957826193 ns/op	5060699136 B/op	10000811 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.441s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4812837590 ns/op	7084752568 B/op	60000989 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3310373296 ns/op	6204728976 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2045869904 ns/op	5060700712 B/op	10000814 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.479s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4803817238 ns/op	7084746304 B/op	60000978 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3305123766 ns/op	6204728624 B/op	10000957 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2120439831 ns/op	5060701584 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.561s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4973127070 ns/op	7084751536 B/op	60000983 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3336191873 ns/op	6204728960 B/op	10000959 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2072220393 ns/op	5060700888 B/op	10000817 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.706s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4940029313 ns/op	7084751776 B/op	60000982 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3187644818 ns/op	6204729224 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2091965374 ns/op	5060701008 B/op	10000813 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.577s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4772236282 ns/op	7084751872 B/op	60000984 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3128363001 ns/op	6204729280 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2081083876 ns/op	5060699720 B/op	10000814 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.315s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4919645995 ns/op	7084747240 B/op	60000984 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3046650783 ns/op	6204728928 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2020969162 ns/op	5060700264 B/op	10000813 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.309s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4952998511 ns/op	7084746768 B/op	60000978 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3276035213 ns/op	6204729080 B/op	10000956 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2046075846 ns/op	5060700792 B/op	10000816 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.594s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4878206032 ns/op	7084746768 B/op	60000978 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3108609748 ns/op	6204729392 B/op	10000959 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2062859759 ns/op	5060699984 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.369s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4931251980 ns/op	7084746392 B/op	60000979 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3235614905 ns/op	6204728512 B/op	10000960 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1807237467 ns/op	5060700456 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.278s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4877408016 ns/op	7084751984 B/op	60000985 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3238975941 ns/op	6204728832 B/op	10000957 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2006607037 ns/op	5060700144 B/op	10000812 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.429s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4934018016 ns/op	7084751664 B/op	60000982 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3055673030 ns/op	6204728904 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1876989817 ns/op	5060701416 B/op	10000820 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.181s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4761158681 ns/op	7084752024 B/op	60000988 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3268189047 ns/op	6204728704 B/op	10000959 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2072299685 ns/op	5060700080 B/op	10000812 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.432s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4900998556 ns/op	7084751696 B/op	60000983 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3269995145 ns/op	6204728592 B/op	10000957 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2029446141 ns/op	5060699512 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.520s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4814067200 ns/op	7084752680 B/op	60000990 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3266029474 ns/op	6204730008 B/op	10000957 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1857630881 ns/op	5060700456 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.263s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4930714617 ns/op	7084751776 B/op	60000985 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3211860452 ns/op	6204728304 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2027878898 ns/op	5060700768 B/op	10000816 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.498s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4907964429 ns/op	7084740768 B/op	60000971 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3202636493 ns/op	6204729272 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2003239115 ns/op	5060700624 B/op	10000813 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.424s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4838440825 ns/op	7084745552 B/op	60000977 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3293439211 ns/op	6204734440 B/op	10000965 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2110472600 ns/op	5060700496 B/op	10000812 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.596s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4731982659 ns/op	7084746336 B/op	60000978 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3288575128 ns/op	6204729392 B/op	10000959 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2090379136 ns/op	5060701552 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.436s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4787488831 ns/op	7084746368 B/op	60000978 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3195941219 ns/op	6204727928 B/op	10000955 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2077624472 ns/op	5060699624 B/op	10000813 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.385s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4706897689 ns/op	7084751760 B/op	60000982 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3292762923 ns/op	6204729520 B/op	10000960 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1790308794 ns/op	5060700264 B/op	10000813 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.093s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4831644122 ns/op	7084751728 B/op	60000983 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3292296136 ns/op	6204729456 B/op	10000959 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2049487866 ns/op	5060701544 B/op	10000820 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.484s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4827303434 ns/op	7084751648 B/op	60000982 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3299496077 ns/op	6204728848 B/op	10000960 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2082709325 ns/op	5060700072 B/op	10000814 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.532s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4929298002 ns/op	7084751776 B/op	60000986 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3360257867 ns/op	6204728192 B/op	10000957 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2278612214 ns/op	5060700576 B/op	10000814 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.911s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4983090903 ns/op	7084751384 B/op	60000986 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3165936011 ns/op	6204730096 B/op	10000964 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2051851787 ns/op	5060700552 B/op	10000816 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.546s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4817995585 ns/op	7084751824 B/op	60000983 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3292021051 ns/op	6204728848 B/op	10000957 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2103079666 ns/op	5060701136 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.540s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4877676356 ns/op	7084752480 B/op	60000987 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3208652249 ns/op	6204729240 B/op	10000957 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2179230324 ns/op	5060700376 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.616s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4900010395 ns/op	7084746048 B/op	60000977 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3230111941 ns/op	6204729408 B/op	10000960 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2037587976 ns/op	5060700360 B/op	10000814 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.477s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4971374112 ns/op	7084746584 B/op	60000982 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3226379231 ns/op	6204728656 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2046063701 ns/op	5060700872 B/op	10000816 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.551s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4834341627 ns/op	7084752120 B/op	60000987 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3247428867 ns/op	6204728656 B/op	10000959 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2018181008 ns/op	5060702056 B/op	10000820 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.434s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4989414217 ns/op	7084746424 B/op	60000979 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3274335253 ns/op	6204729376 B/op	10000959 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1985064950 ns/op	5060700080 B/op	10000811 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.574s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4834001254 ns/op	7084752568 B/op	60000988 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3275090820 ns/op	6204729296 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1824601174 ns/op	5060700928 B/op	10000816 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.244s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4985133951 ns/op	7084746680 B/op	60000982 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3322003302 ns/op	6204728912 B/op	10000957 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	1728476794 ns/op	5060699560 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.343s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4782508149 ns/op	7084746288 B/op	60000978 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3285323652 ns/op	6204728304 B/op	10000958 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2031693295 ns/op	5060700808 B/op	10000815 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.430s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkWrite/simple-16         	       1	4874481101 ns/op	7084745424 B/op	60000976 allocs/op
+BenchmarkWrite/simple-ptr-16     	       1	3274736689 ns/op	6204730000 B/op	10000961 allocs/op
+BenchmarkWrite/simple-ptr-without-array-16         	       1	2041823099 ns/op	5060701832 B/op	10000818 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/write-native	10.529s
