@@ -1,0 +1,400 @@
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13690748	        76.02 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1221626	       987.5 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.226s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14097363	        74.98 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1227661	       989.6 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.256s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14087762	        74.92 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1233486	       975.4 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.250s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14398236	        75.03 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1238616	       984.1 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.238s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14220715	        74.30 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1212544	       983.8 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.278s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14398356	        74.88 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1222482	       970.7 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.212s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14329317	        75.67 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1231914	       986.1 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.317s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13944152	        74.02 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1211107	       979.6 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.206s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14780674	        73.98 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1227237	       976.8 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.243s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14196780	        74.91 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1239088	       998.9 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.249s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14321216	        76.28 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1236250	       967.9 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.207s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14444127	        75.92 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1203481	       982.2 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.277s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13895348	        73.85 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1230568	       969.0 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.209s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14515890	        74.64 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1234092	       976.8 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.226s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14358646	        74.54 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1232895	       969.2 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.240s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13842709	        74.16 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1252860	       983.6 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.217s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14403834	        73.86 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1228578	       981.5 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.260s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14106847	        74.41 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1231824	       968.8 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.215s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13822999	        74.97 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1239525	       977.9 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.190s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14356335	        73.34 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1228708	       985.8 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.259s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14566281	        73.95 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1235498	       975.4 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.231s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14321815	        75.33 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1213026	      1003 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.285s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14352600	        76.20 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1233192	       989.0 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.306s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13914781	        73.16 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1229918	       968.9 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.152s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14097004	        74.34 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1235494	       978.0 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.239s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13971310	        73.51 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1224548	       977.6 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.201s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14330191	        74.20 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1162146	       980.4 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.224s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14419856	        74.18 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1227678	       989.0 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.240s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14019694	        75.06 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1222045	       982.2 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.229s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14284430	        75.47 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1212684	       975.5 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.189s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14487108	        73.39 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1231898	       980.5 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.251s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13869727	        73.88 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1233010	       971.5 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.240s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14087772	        74.27 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1219765	       987.2 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.227s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14744728	        73.84 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1225762	       994.8 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.319s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13486466	        75.47 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1206148	       997.6 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.221s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14364582	        75.73 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1223782	       973.6 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.232s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14483157	        73.48 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1212688	       974.4 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.181s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14290902	        74.68 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1232620	       982.6 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.264s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14371701	        74.74 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1239913	       973.3 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.244s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14262860	        74.64 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1249035	       975.8 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.255s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13942953	        74.23 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1228659	       984.5 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.201s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14703122	        74.06 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1232778	       977.7 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.238s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14227634	        74.35 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1225390	       973.5 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.248s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14528559	        74.19 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1230750	       994.7 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.245s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	13627454	        74.84 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1224796	       982.8 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.135s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14308191	        75.07 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1214652	       968.8 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.193s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14647785	        74.20 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1220190	       980.6 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.275s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14228914	        74.02 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1231875	       974.1 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.233s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14368780	        73.80 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1223958	       976.5 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.256s
+goos: linux
+goarch: amd64
+pkg: github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native
+cpu: AMD Ryzen 7 5800H with Radeon Graphics         
+BenchmarkRead/string-16         	14211321	        74.64 ns/op	      63 B/op	       3 allocs/op
+BenchmarkRead/random-16         	 1220697	       978.3 ns/op	     413 B/op	      33 allocs/op
+PASS
+ok  	github.com/ClickHouse/clickhouse-go/v2/benchmark/v2/read-native	3.260s
